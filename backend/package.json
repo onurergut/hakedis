@@ -11,8 +11,8 @@
     "start": "nodemon index.js"
   },
   "dependencies": {
-    "@reclaimprotocol/js-sdk": "^2.2.1",
-    "@reclaimprotocol/zk-fetch": "^0.3.1",
+    "@reclaimprotocol/js-sdk": "^5.8.3",
+    "@reclaimprotocol/zk-fetch": "^1.1.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",

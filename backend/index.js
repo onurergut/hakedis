@@ -79,7 +79,11 @@ app.post("/proof-user", async (req, res) => {
 
     console.log("proof: ", proof);
     //Verifying the proof to ensure it's valid
-    const isVerified = await Reclaim.verifyProof(proof);
+    // zkFetch proofs have no Reclaim provider config; the attestor signatures are still verified,
+    // the response content is checked by the contract.
+    const { isVerified } = await Reclaim.verifyProof(proof, {
+      dangerouslyDisableContentValidation: true,
+    });
 
     console.log("isVerified", isVerified);
     //Proof data getting transform to allow contracts to verify onchain
@@ -121,7 +125,6 @@ app.post("/proof-pr", async (req, res) => {
   if (!org || !repo || !pullId) return res.status(400).json({ message: "bad_request" });
 
   const client = clients[reclaimApplicationIndex];
-  console.log(client, reclaimApplicationIndex, APPLICATION_IDS);
   reclaimApplicationIndex =
     reclaimApplicationIndex == APPLICATION_IDS.length - 1 ? 0 : ++reclaimApplicationIndex;
 
@@ -145,7 +148,11 @@ app.post("/proof-pr", async (req, res) => {
 
     console.log("proof: ", proof);
     //Verifying the proof to ensure it's valid
-    const isVerified = await Reclaim.verifyProof(proof);
+    // zkFetch proofs have no Reclaim provider config; the attestor signatures are still verified,
+    // the response content is checked by the contract.
+    const { isVerified } = await Reclaim.verifyProof(proof, {
+      dangerouslyDisableContentValidation: true,
+    });
 
     console.log("isVerified", isVerified);
     //Proof data getting transform to allow contracts to verify onchain
@@ -207,7 +214,6 @@ app.post("/proof-repo-owner", async (req, res) => {
   };
   try {
     const client = clients[reclaimApplicationIndex];
-    console.log(client);
     reclaimApplicationIndex =
       reclaimApplicationIndex == APPLICATION_IDS.length - 1 ? 0 : ++reclaimApplicationIndex;
 
@@ -216,7 +222,11 @@ app.post("/proof-repo-owner", async (req, res) => {
     console.log("proof: ", proof);
 
     //Verifying the proof to ensure it's valid
-    const isVerified = await Reclaim.verifyProof(proof);
+    // zkFetch proofs have no Reclaim provider config; the attestor signatures are still verified,
+    // the response content is checked by the contract.
+    const { isVerified } = await Reclaim.verifyProof(proof, {
+      dangerouslyDisableContentValidation: true,
+    });
     console.log("isVerified", isVerified);
 
     //Proof data getting transform to allow contracts to verify onchain
