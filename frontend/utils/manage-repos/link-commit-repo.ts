@@ -3,7 +3,7 @@ import { Decimal } from "@cosmjs/math";
 import { HakedisClient } from "@/ts/hakedis/Hakedis.client";
 import { generateSecret, generateCommitmentKey } from "@/utils/hakedis-helpers";
 import { RepoConfig, Repo } from "@/ts/hakedis/Hakedis.types";
-import { rpc_url, contract_address, backend_url } from "@/utils/consts";
+import { rpc_url, contract_address, backend_url, chain_id, fee_denom, gas_price_amount } from "@/utils/consts";
 
 interface Session {
   user: {
@@ -28,13 +28,13 @@ export interface LinkRepoParams extends CommitRepoParams {
 }
 
 const getSigningClient = async (walletAddress: string) => {
-  const offlineSigner = window.getOfflineSigner?.("pion-1");
+  const offlineSigner = window.getOfflineSigner?.(chain_id);
   if (!offlineSigner) throw new Error("No signer available");
 
   const signingClient = await SigningCosmWasmClient.connectWithSigner(rpc_url, offlineSigner, {
     gasPrice: {
-      denom: "untrn",
-      amount: Decimal.fromUserInput("0.025", 3),
+      denom: fee_denom,
+      amount: Decimal.fromUserInput(gas_price_amount, 3),
     },
   });
 

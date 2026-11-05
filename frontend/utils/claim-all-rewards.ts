@@ -2,7 +2,7 @@ import { SigningCosmWasmClient } from "@cosmjs/cosmwasm-stargate";
 import { Decimal } from "@cosmjs/math";
 import { toast } from "react-hot-toast";
 import { Contribution } from "./github-contributions";
-import { backend_url } from "@/utils/consts";
+import { backend_url, chain_id, fee_denom, gas_price_amount } from "@/utils/consts";
 
 interface ClaimAllRewardsParams {
   keplrWalletAddress: string | null;
@@ -40,13 +40,13 @@ export async function claimAllRewards({
   setIsClaimingAll(true);
 
   try {
-    const offlineSigner = window.getOfflineSigner?.("pion-1");
+    const offlineSigner = window.getOfflineSigner?.(chain_id);
     if (!offlineSigner) throw new Error("No signer available");
 
     const signingClient = await SigningCosmWasmClient.connectWithSigner(rpcUrl, offlineSigner, {
       gasPrice: {
-        denom: "untrn",
-        amount: Decimal.fromUserInput("0.025", 3),
+        denom: fee_denom,
+        amount: Decimal.fromUserInput(gas_price_amount, 3),
       },
     });
 

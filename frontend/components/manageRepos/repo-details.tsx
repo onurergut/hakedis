@@ -9,6 +9,7 @@ import { ConfigurationButton } from "./config-button";
 import { repoHelpers } from "./helpers/handle-commit-link";
 import { ConfigItem, RepoDetailsProps } from "./helpers/types";
 import { RepoConfig } from "@/ts/hakedis/Hakedis.types";
+import { txUrl } from "@/utils/consts";
 
 const ReactJson = dynamic(() => import("react-json-view"), { ssr: false });
 
@@ -419,7 +420,7 @@ export const RepoDetails: React.FC<RepoDetailsProps> = ({
                   </div>
                   <div className="flex items-center gap-2 text-sm">
                     <a
-                      href={`https://neutron.celat.one/pion-1/txs/${commitTxHash}`}
+                      href={txUrl(commitTxHash ?? "")}
                       className="text-emerald-400 hover:text-emerald-300"
                     >
                       View Transaction

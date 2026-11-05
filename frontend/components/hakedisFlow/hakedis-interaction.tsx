@@ -21,6 +21,7 @@ import { UserLinked } from "./ui/is-user-linked";
 import { StepProgressBar } from "./ui/step-progress-bar";
 import { StepContent } from "./ui/step-content";
 import { CompleteStep } from "./ui/complete-step";
+import { txUrl } from "@/utils/consts";
 
 interface HakedisInteractionProps {
   rpcUrl: string;
@@ -314,7 +315,7 @@ function GitHubVerificationFlow({
               <motion.a
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                href={`https://neutron.celat.one/pion-1/txs/${commitTxHash}`}
+                href={txUrl(commitTxHash)}
                 target="_blank"
                 rel="noreferrer"
                 className="mt-4 inline-flex items-center gap-2 text-sm bg-emerald-500/5 text-emerald-300 px-3 py-1.5 rounded-md ring-1 ring-emerald-500/20"

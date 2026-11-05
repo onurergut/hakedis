@@ -4,6 +4,7 @@ import { TxRaw } from "@keplr-wallet/proto-types/cosmos/tx/v1beta1/tx";
 import type { KeplrSignOptions, SignDoc } from "@keplr-wallet/types";
 import { BroadcastMode } from "@keplr-wallet/types";
 import { chainInfo } from "@/utils/chain-info";
+import { chain_id } from "@/utils/consts";
 
 interface KeplrWalletContextInterface {
   keplrWalletAddress: string;
@@ -47,7 +48,7 @@ export const KeplrWalletProvider = ({ children }: PropsWithChildren<object>) => 
     checkKeplrInstalled();
   }, []);
 
-  const connectKeplrWallet = async (chainId: string = "pion-1"): Promise<string> => {
+  const connectKeplrWallet = async (chainId: string = chain_id): Promise<string> => {
     try {
       const keplr = await getKeplrFromProvider();
 

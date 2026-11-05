@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 
 import { useKeplrWallet } from "@/providers/kepler-context";
 import { Copy, ExternalLink, Loader2, Plus, Rocket, Trash2, X } from "lucide-react";
-import { rpc_url, contract_address } from "@/utils/consts";
+import { rpc_url, contract_address, chain_id, fee_denom, gas_price_amount, cw20_base_code_id, token_reward_code_id, contractUrl } from "@/utils/consts";
 import Link from "next/link";
 import { FaGithub } from "react-icons/fa";
 
@@ -112,13 +112,13 @@ const ContractBuilder = () => {
     setError(null);
 
     try {
-      const offlineSigner = window.getOfflineSigner?.("pion-1");
+      const offlineSigner = window.getOfflineSigner?.(chain_id);
       if (!offlineSigner) throw new Error("No signer available");
 
       const signingClient = await SigningCosmWasmClient.connectWithSigner(rpc_url, offlineSigner, {
         gasPrice: {
-          denom: "untrn",
-          amount: Decimal.fromUserInput("0.025", 3),
+          denom: fee_denom,
+          amount: Decimal.fromUserInput(gas_price_amount, 3),
         },
       });
 
@@ -127,7 +127,7 @@ const ContractBuilder = () => {
           name: formData.name,
           symbol: formData.symbol,
           decimals: parseInt(formData.decimals),
-          cw20_base_code_id: 10880,
+          cw20_base_code_id,
           valid_orgs: formData.validOrgs,
           valid_repos: formData.validRepos,
         },
@@ -136,7 +136,7 @@ const ContractBuilder = () => {
 
       const result = await signingClient.instantiate(
         keplrWalletAddress,
-        10961,
+        token_reward_code_id,
         instantiateMsg,
         "hakedis-token-minter",
         "auto",
@@ -413,7 +413,7 @@ const ContractBuilder = () => {
                       <span className="ml-2 text-green-400">({contract.symbol})</span>
                     </h3>
                     <Link
-                      href={`https://neutron.celat.one/pion-1/contracts/${contract.address}`}
+                      href={contractUrl(contract.address)}
                       target="_blank"
                     >
                       <ExternalLink className="w-4 h-4 text-green-400 hover:text-green-500 transition-colors" />
