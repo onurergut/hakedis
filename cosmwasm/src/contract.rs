@@ -219,6 +219,12 @@ fn link_repo(
     let (org, repo) =
         parse_github_api_repos_url(&parameters.url).ok_or(Error::InvalidCollaboratorUrl)?;
 
+    // the admin permissions proof is only valid for the repo it was generated for
+    ensure!(
+        msg.repo.org == org && msg.repo.repo == repo,
+        Error::InvalidRepo
+    );
+
     let commitment_key = sha256(msg.secret.as_slice());
 
     let commitment = REPO_COMMITMENTS
@@ -298,6 +304,13 @@ fn link_account(
     ensure!(
         commitment.commitment_key == commitment_key,
         Error::InvalidCommitmentKey
+    );
+
+    // the recipient must be the one that was committed to, otherwise the reveal transaction could
+    // be frontrun with a different recipient address
+    ensure!(
+        commitment.value == msg.recipient_address,
+        Error::InvalidCommitment
     );
 
     USER_COMMITMENTS.remove(deps.storage, github_user_id);
@@ -417,4 +430,220 @@ fn ensure_new_proof(deps: &mut DepsMut, proof: &Proof) -> Result<(), Error> {
         .expect(SERIALIZATION_INFALLIBLE_MSG);
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use cosmwasm_std::{
+        testing::{message_info, mock_dependencies, mock_env, MockApi, MockQuerier, MockStorage},
+        OwnedDeps,
+    };
+
+    use super::*;
+    use crate::{
+        models::reclaim::{ClaimInfo, CompleteClaimData, SignedClaim},
+        msg::{CommitAccountMsg, CommitRepoMsg},
+        state::{LabelConfig, RepoConfig, REPOS, USERS},
+    };
+
+    const GITHUB_USER_ID: u64 = 42;
+    const SECRET: &[u8] = b"super secret value";
+
+    type Deps = OwnedDeps<MockStorage, MockApi, MockQuerier>;
+
+    fn setup() -> (Deps, Env) {
+        let mut deps = mock_dependencies();
+        let env = mock_env();
+        let verifier = deps.api.addr_make("verifier");
+        let creator = deps.api.addr_make("creator");
+
+        instantiate(
+            deps.as_mut(),
+            env.clone(),
+            message_info(&creator, &[]),
+            InstantiateMsg {
+                verifier_address: verifier,
+                commitment_delay_min_height: 1,
+                commitment_delay_max_height: 100,
+            },
+        )
+        .unwrap();
+
+        (deps, env)
+    }
+
+    fn proof(context: &str, url: &str) -> Proof {
+        Proof {
+            claim_info: ClaimInfo {
+                provider: "http".to_owned(),
+                parameters: format!(r#"{{"body":"","method":"GET","url":"{url}"}}"#),
+                context: context.to_owned(),
+            },
+            signed_claim: SignedClaim {
+                claim: CompleteClaimData {
+                    identifier: "0x01".to_owned(),
+                    owner: "0x02".to_owned(),
+                    epoch: 1,
+                    timestamp_s: 1,
+                },
+                signatures: vec!["0x03".to_owned()],
+            },
+        }
+    }
+
+    fn user_proof(github_user_id: u64) -> Proof {
+        proof(
+            &format!(r#"{{"extractedParameters":{{"id":"{github_user_id}"}}}}"#),
+            "https://api.github.com/user",
+        )
+    }
+
+    fn repo_admin_proof(org: &str, repo: &str) -> Proof {
+        proof(
+            r#"{"extractedParameters":{"json":"{\"permissions\":{\"admin\":true}}"}}"#,
+            &format!("https://api.github.com/repos/{org}/{repo}"),
+        )
+    }
+
+    fn exec(deps: &mut Deps, env: &Env, msg: ExecuteMsg) -> Result<Response, Error> {
+        let sender = deps.api.addr_make("sender");
+        execute(deps.as_mut(), env.clone(), message_info(&sender, &[]), msg)
+    }
+
+    fn after_blocks(env: &Env, blocks: u64) -> Env {
+        let mut env = env.clone();
+        env.block.height += blocks;
+        env
+    }
+
+    fn commit_account(deps: &mut Deps, env: &Env, recipient_address: Addr) {
+        exec(
+            deps,
+            env,
+            ExecuteMsg::CommitAccount(CommitAccountMsg {
+                commitment_key: sha256(SECRET).into(),
+                github_user_id: GITHUB_USER_ID,
+                recipient_address,
+            }),
+        )
+        .unwrap();
+    }
+
+    fn repo_config(deps: &Deps) -> RepoConfig {
+        RepoConfig {
+            label_configs: vec![LabelConfig {
+                label_id: 1,
+                reward_contract: deps.api.addr_make("reward"),
+                reward_config: "100".to_owned(),
+            }],
+        }
+    }
+
+    fn commit_repo(deps: &mut Deps, env: &Env, repo: Repo, config: RepoConfig) {
+        exec(
+            deps,
+            env,
+            ExecuteMsg::CommitRepo(CommitRepoMsg {
+                commitment_key: sha256(SECRET).into(),
+                repo,
+                config,
+            }),
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn link_account_links_committed_recipient() {
+        let (mut deps, env) = setup();
+        let alice = deps.api.addr_make("alice");
+        commit_account(&mut deps, &env, alice.clone());
+
+        exec(
+            &mut deps,
+            &after_blocks(&env, 5),
+            ExecuteMsg::LinkAccount(LinkAccountMsg {
+                recipient_address: alice.clone(),
+                proof: user_proof(GITHUB_USER_ID),
+                secret: SECRET.into(),
+            }),
+        )
+        .unwrap();
+
+        assert_eq!(USERS.load(&deps.storage, GITHUB_USER_ID).unwrap(), alice);
+    }
+
+    /// Finding B-1: a frontrunner copies the reveal transaction (proof + secret) from the mempool
+    /// and replaces the recipient address with their own.
+    #[test]
+    fn link_account_rejects_recipient_different_from_commitment() {
+        let (mut deps, env) = setup();
+        let alice = deps.api.addr_make("alice");
+        let mallory = deps.api.addr_make("mallory");
+        commit_account(&mut deps, &env, alice);
+
+        let err = exec(
+            &mut deps,
+            &after_blocks(&env, 5),
+            ExecuteMsg::LinkAccount(LinkAccountMsg {
+                recipient_address: mallory,
+                proof: user_proof(GITHUB_USER_ID),
+                secret: SECRET.into(),
+            }),
+        )
+        .unwrap_err();
+
+        assert_eq!(err, Error::InvalidCommitment);
+        assert!(!USERS.has(&deps.storage, GITHUB_USER_ID));
+    }
+
+    #[test]
+    fn link_repo_saves_config_for_proven_repo() {
+        let (mut deps, env) = setup();
+        let repo_a = Repo::from(("org", "repo-a"));
+        let config = repo_config(&deps);
+        commit_repo(&mut deps, &env, repo_a.clone(), config.clone());
+
+        exec(
+            &mut deps,
+            &after_blocks(&env, 5),
+            ExecuteMsg::LinkRepo(LinkRepoMsg {
+                repo: repo_a,
+                config: config.clone(),
+                secret: SECRET.into(),
+                repo_admin_permissions_proof: repo_admin_proof("org", "repo-a"),
+            }),
+        )
+        .unwrap();
+
+        assert_eq!(
+            REPOS
+                .load(&deps.storage, ("org".to_owned(), "repo-a".to_owned()))
+                .unwrap(),
+            config
+        );
+    }
+
+    /// Finding B-2: an admin of `repo-a` uses their admin proof to register a config for `repo-b`.
+    #[test]
+    fn link_repo_rejects_repo_different_from_proof() {
+        let (mut deps, env) = setup();
+        let repo_a = Repo::from(("org", "repo-a"));
+        let config = repo_config(&deps);
+        commit_repo(&mut deps, &env, repo_a, config.clone());
+
+        let err = exec(
+            &mut deps,
+            &after_blocks(&env, 5),
+            ExecuteMsg::LinkRepo(LinkRepoMsg {
+                repo: Repo::from(("org", "repo-b")),
+                config,
+                secret: SECRET.into(),
+                repo_admin_permissions_proof: repo_admin_proof("org", "repo-a"),
+            }),
+        )
+        .unwrap_err();
+
+        assert_eq!(err, Error::InvalidRepo);
+        assert!(!REPOS.has(&deps.storage, ("org".to_owned(), "repo-b".to_owned())));
+    }
 }
