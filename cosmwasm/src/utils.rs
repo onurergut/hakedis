@@ -33,11 +33,11 @@ pub mod tests {
 
     #[test]
     fn test_parse_github_api_pull_request_url() {
-        let url = "https://api.github.com/repos/benluelo/test/pulls/1";
+        let url = "https://api.github.com/repos/atahanyild/test/pulls/1";
 
         assert_eq!(
             parse_github_api_pull_request_url(url).unwrap(),
-            ("benluelo", "test", 1)
+            ("atahanyild", "test", 1)
         );
     }
 
