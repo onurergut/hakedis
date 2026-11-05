@@ -6,6 +6,9 @@ export const authOptions = {
     GithubProvider({
       clientId: process.env.GITHUB_APP_CLIENT_ID!,
       clientSecret: process.env.GITHUB_APP_CLIENT_SECRET!,
+      // GitHub sends an `iss` parameter on the OAuth callback (RFC 9207); openid-client rejects
+      // the callback unless the expected issuer is configured.
+      issuer: "https://github.com/login/oauth",
       authorization: {
         params: {
           scope: "read:user user:email repo",
