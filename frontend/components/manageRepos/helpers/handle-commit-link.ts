@@ -8,6 +8,7 @@ import { rpc_url, contract_address, backend_url, chain_id, fee_denom, gas_price_
 import { ConfigItem, RepoDetails, Session } from "./types";
 import { HakedisQueryClient } from "@/ts/hakedis/Hakedis.client";
 import { RepoConfig } from "@/ts/hakedis/Hakedis.types";
+import { commitmentFunds } from "@/utils/commitment-deposit";
 
 export const repoHelpers = {
   _commitRepo: async (
@@ -44,11 +45,16 @@ export const repoHelpers = {
 
       const hakedisClient = new HakedisClient(signingClient, keplrWalletAddress, contract_address);
 
-      const result = await hakedisClient.commitRepo({
-        commitmentKey,
-        config: repoConfig,
-        repo: repoData,
-      });
+      const result = await hakedisClient.commitRepo(
+        {
+          commitmentKey,
+          config: repoConfig,
+          repo: repoData,
+        },
+        "auto",
+        undefined,
+        await commitmentFunds(hakedisClient),
+      );
 
       localStorage.setItem(`repo_${selectedRepo.id}_secret`, toBase64(secret));
       // localStorage.setItem(`repo_${selectedRepo.id}_commitment`, commitmentKey);

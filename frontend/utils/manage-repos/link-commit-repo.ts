@@ -4,6 +4,7 @@ import { HakedisClient } from "@/ts/hakedis/Hakedis.client";
 import { generateSecret, generateCommitmentKey } from "@/utils/hakedis-helpers";
 import { RepoConfig, Repo } from "@/ts/hakedis/Hakedis.types";
 import { rpc_url, contract_address, backend_url, chain_id, fee_denom, gas_price_amount } from "@/utils/consts";
+import { commitmentFunds } from "@/utils/commitment-deposit";
 
 interface Session {
   user: {
@@ -51,11 +52,16 @@ export const commitRepository = async ({
 
   try {
     const client = await getSigningClient(keplrWalletAddress);
-    const result = await client.commitRepo({
-      commitmentKey,
-      config: repoConfig,
-      repo: repoData,
-    });
+    const result = await client.commitRepo(
+      {
+        commitmentKey,
+        config: repoConfig,
+        repo: repoData,
+      },
+      "auto",
+      undefined,
+      await commitmentFunds(client),
+    );
 
     return {
       success: true,

@@ -120,6 +120,8 @@ export interface MigrateMsg {}
 export interface Config {
   commitment_delay_max_height: number;
   commitment_delay_min_height: number;
+  commitment_deposit?: { amount: string; denom: string } | null;
+  treasury?: Addr | null;
   verifier_address: Addr;
 }
 export type NullableAddr = Addr | null;

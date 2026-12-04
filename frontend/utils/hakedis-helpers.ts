@@ -6,6 +6,7 @@ import { SigningCosmWasmClient } from "@cosmjs/cosmwasm-stargate";
 import { Window as KeplrWindow } from "@keplr-wallet/types";
 import { HakedisClient } from "@/ts/hakedis/Hakedis.client";
 import { backend_url, chain_id, fee_denom, gas_price_amount } from "@/utils/consts";
+import { commitmentFunds } from "@/utils/commitment-deposit";
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-empty-object-type
@@ -99,11 +100,16 @@ export async function handleCommitStep({
 
     const hakedisClient = new HakedisClient(signingClient, keplrWalletAddress, contractAddress);
 
-    const txResult = await hakedisClient.commitAccount({
-      commitmentKey,
-      githubUserId,
-      recipientAddress: keplrWalletAddress,
-    });
+    const txResult = await hakedisClient.commitAccount(
+      {
+        commitmentKey,
+        githubUserId,
+        recipientAddress: keplrWalletAddress,
+      },
+      "auto",
+      undefined,
+      await commitmentFunds(hakedisClient),
+    );
 
     setCommitTxHash(txResult.transactionHash);
     toast.success("GitHub ID committed successfully!");
