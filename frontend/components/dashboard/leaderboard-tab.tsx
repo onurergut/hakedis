@@ -1,26 +1,31 @@
 "use client";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { FaCoins, FaTrophy } from "react-icons/fa";
+import { FaCodeBranch, FaCoins, FaTrophy } from "react-icons/fa";
 import { useSession } from "next-auth/react";
 
-interface LeaderboardEntry {
-  rank: number;
-  fullUsername: string;
-  displayUsername: string;
-  points: number;
-  badges: number;
-}
+import { fetchLeaderboard, type LeaderboardRow } from "@/utils/leaderboard-data";
 
-export function LeaderboardTab({
-  mockLeaderboard,
-}: {
-  mockLeaderboard: LeaderboardEntry[];
-}) {
+export function LeaderboardTab() {
   const { data: session } = useSession();
   const currentUser = session?.user?.githubUsername;
+  const [entries, setEntries] = useState<LeaderboardRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    fetchLeaderboard(session?.accessToken)
+      .then((rows) => !cancelled && setEntries(rows))
+      .catch((e) => !cancelled && setError(e instanceof Error ? e.message : String(e)))
+      .finally(() => !cancelled && setLoading(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [session?.accessToken]);
 
   const shortenName = (name: string) => {
-    if (name.includes("*")) return name;
     if (name.length <= 6) return name;
     return `${name.slice(0, 3)}***${name.slice(-2)}`;
   };
@@ -41,17 +46,23 @@ export function LeaderboardTab({
             </h2>
             <div className="flex gap-2">
               <span className="text-sm px-3 py-1.5 rounded-lg bg-zinc-600/50 text-slate-300 ring-1 ring-zinc-700/50">
-                Weekly Ranking
+                All time
               </span>
             </div>
           </div>
 
           <div className="space-y-3">
-            {mockLeaderboard.map((entry) => {
-              const isCurrentUser = entry.fullUsername === currentUser;
+            {loading && <p className="text-sm text-slate-400">Loading rewards from the chain…</p>}
+            {error && <p className="text-sm text-red-400">Could not load the leaderboard: {error}</p>}
+            {!loading && !error && entries.length === 0 && (
+              <p className="text-sm text-slate-400">No pull request has been rewarded yet.</p>
+            )}
+            {entries.map((entry) => {
+              const name = entry.login ?? `#${entry.githubUserId}`;
+              const isCurrentUser = entry.login !== null && entry.login === currentUser;
               return (
                 <motion.div
-                  key={entry.rank}
+                  key={entry.githubUserId}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   className={`group flex items-center justify-between p-4 rounded-lg transition-all ${
@@ -76,20 +87,24 @@ export function LeaderboardTab({
                             : "bg-zinc-700 text-slate-300"
                         }`}
                       >
-                        {entry.fullUsername[0].toUpperCase()}
+                        {name.replace("#", "")[0]?.toUpperCase()}
                       </div>
                       <span
                         className={`font-medium ${
                           isCurrentUser ? "text-emerald-400" : "text-slate-300"
                         }`}
                       >
-                        {shortenName(entry.displayUsername)}
+                        {isCurrentUser ? name : shortenName(name)}
                       </span>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-6 w-1/2">
-                    <div className="flex items-center gap-2 text-slate-300 w-1/2 justify-end">
+                    <div className="flex items-center gap-2 text-slate-300 justify-end" title="Rewarded pull requests">
+                      <FaCodeBranch className="text-emerald-400" />
+                      <span className="font-medium">{entry.prs}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-slate-300 w-1/2 justify-end" title="Token rewards">
                       <FaCoins className="text-yellow-400" />
                       <span className="font-medium">{entry.points}</span>
                     </div>

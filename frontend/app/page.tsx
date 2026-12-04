@@ -25,30 +25,6 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("dashboard");
 
-  const mockLeaderboard = [
-    {
-      rank: 1,
-      fullUsername: "developer123",
-      displayUsername: "Dev****23",
-      points: 1200,
-      badges: 3,
-    },
-    {
-      rank: 2,
-      fullUsername: "codemaster45",
-      displayUsername: "Cod***er45",
-      points: 900,
-      badges: 2,
-    },
-    {
-      rank: 3,
-      fullUsername: "zkWizard99",
-      displayUsername: "zkW***99",
-      points: 750,
-      badges: 1,
-    },
-  ];
-
   useEffect(() => {
     if (status === "authenticated") {
       fetchContributions();
@@ -138,7 +114,7 @@ export default function Home() {
                       )}
 
                       {tab === "leaderboard" && (
-                        <LeaderboardTab mockLeaderboard={mockLeaderboard} />
+                        <LeaderboardTab />
                       )}
 
                       {tab === "achievements" && <AchievementsTab />}
