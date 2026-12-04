@@ -5,7 +5,7 @@ set -euo pipefail
 
 WASMD=${WASMD:-wasmd}
 DIR="$(cd "$(dirname "$0")" && pwd)"
-HOME_DIR="$DIR/.wasmd"
+HOME_DIR="${WASMD_HOME:-$DIR/.wasmd}"
 CHAIN_ID=hakedis-local
 W="$WASMD --home $HOME_DIR"
 

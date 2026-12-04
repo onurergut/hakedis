@@ -5,7 +5,7 @@ set -euo pipefail
 
 WASMD=${WASMD:-wasmd}
 DIR="$(cd "$(dirname "$0")" && pwd)"
-W="$WASMD --home $DIR/.wasmd"
+W="$WASMD --home ${WASMD_HOME:-$DIR/.wasmd}"
 AMOUNT=${2:-1000000000stake}
 
 $W tx bank send validator "$1" "$AMOUNT" --chain-id hakedis-local --keyring-backend test \

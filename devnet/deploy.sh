@@ -1,13 +1,19 @@
 #!/usr/bin/env bash
-# Sahte doğrulayıcıyı ve Hakediş kontratını yerel zincire yükler.
-# Kullanım: WASMD=/yol/wasmd ./devnet/deploy.sh   (start.sh çalışırken)
+# Doğrulayıcıyı (sahte ya da RECLAIM_WASM ile gerçek), Hakediş kontratını ve ödül kontrat
+# kodlarını yerel zincire yükler.
+# Kullanım: WASMD=/yol/wasmd [RECLAIM_WASM=/yol/reclaim.wasm] ./devnet/deploy.sh   (start.sh çalışırken)
 set -euo pipefail
 
 WASMD=${WASMD:-wasmd}
 DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$DIR/.." && pwd)"
-W="$WASMD --home $DIR/.wasmd"
-WASM_DIR="$ROOT/target/wasm32-unknown-unknown/release"
+W="$WASMD --home ${WASMD_HOME:-$DIR/.wasmd}"
+# CARGO_TARGET_DIR ayarlıysa derleme çıktıları oraya yazılır (ör. harici disk).
+TARGET_DIR="${CARGO_TARGET_DIR:-$ROOT/target}"
+WASM_DIR="$TARGET_DIR/wasm32-unknown-unknown/release"
+# Taahhüt depozitosu (spam önleme); boş bırakılırsa depozito istenmez.
+DEPOSIT_AMOUNT=${DEPOSIT_AMOUNT:-1000000}
+DEPOSIT_DENOM=${DEPOSIT_DENOM:-stake}
 # Rust 1.82+ WASM'a bulk-memory ekler; wasmvm bunu kabul etmez, bu yüzden 1.81 kullanılır.
 TOOLCHAIN=${TOOLCHAIN:-+1.81.0}
 TX="--chain-id hakedis-local --from validator --keyring-backend test --gas auto --gas-adjustment 1.5 --fees 0stake -y -o json"
@@ -39,9 +45,9 @@ build() { RUSTFLAGS='-C link-arg=-s' cargo $TOOLCHAIN build --release --target w
 (cd "$ROOT" && build -p hakedis-token-reward && build -p hakedis)
 # devnet kontratları ayrı hedef klasöründe derlenir: cdylib çıktılarının adı özetsizdir ve
 # kök çalışma alanının hakedis derlemesiyle çakışır.
-DEVNET_WASM="$ROOT/target/devnet/wasm32-unknown-unknown/release"
-(cd "$DIR/mock-verifier" && CARGO_TARGET_DIR="$ROOT/target/devnet" build)
-(cd "$DIR/cw20-base" && CARGO_TARGET_DIR="$ROOT/target/devnet" build)
+DEVNET_WASM="$TARGET_DIR/devnet/wasm32-unknown-unknown/release"
+(cd "$DIR/mock-verifier" && CARGO_TARGET_DIR="$TARGET_DIR/devnet" build)
+(cd "$DIR/cw20-base" && CARGO_TARGET_DIR="$TARGET_DIR/devnet" build)
 
 if [ -n "${RECLAIM_WASM:-}" ]; then
   # Gerçek Reclaim doğrulayıcısı (github.com/reclaimprotocol/cosmwasm-sdk-onchain-integration).
@@ -58,8 +64,14 @@ else
   VERIFIER=$(instantiate "$VERIFIER_CODE" '{}' mock-verifier)
 fi
 HAKEDIS_CODE=$(store "$WASM_DIR/hakedis.wasm")
+TREASURY=$($W keys show validator -a --keyring-backend test)
+if [ -n "$DEPOSIT_AMOUNT" ]; then
+  DEPOSIT="{\"amount\":\"$DEPOSIT_AMOUNT\",\"denom\":\"$DEPOSIT_DENOM\"}"
+else
+  DEPOSIT=null
+fi
 HAKEDIS=$(instantiate "$HAKEDIS_CODE" \
-  "{\"verifier_address\":\"$VERIFIER\",\"commitment_delay_min_height\":1,\"commitment_delay_max_height\":100}" hakedis)
+  "{\"verifier_address\":\"$VERIFIER\",\"commitment_delay_min_height\":1,\"commitment_delay_max_height\":100,\"commitment_deposit\":$DEPOSIT,\"treasury\":\"$TREASURY\"}" hakedis)
 CW20_CODE=$(store "$DEVNET_WASM/devnet_cw20_base.wasm")
 TOKEN_REWARD_CODE=$(store "$WASM_DIR/hakedis_token_reward.wasm")
 
