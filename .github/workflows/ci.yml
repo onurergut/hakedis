@@ -40,6 +40,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: npm ci
+      # react-json-view declares React <= 17 as a peer; the app uses React 19.
+      - run: npm ci --legacy-peer-deps
       - run: npm test
       - run: npx tsc --noEmit
