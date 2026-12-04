@@ -12,6 +12,9 @@ pub mod msg;
 pub mod state;
 pub mod utils;
 
+#[cfg(test)]
+mod tests_deposit;
+
 pub mod event {
     pub const REWARD: &str = "reward";
     pub const PR_REWARD: &str = "pr_reward";
@@ -21,7 +24,7 @@ pub mod event {
         pub const REPO: &str = "repo";
         pub const PR: &str = "pr";
         pub const USER: &str = "user";
-        pub const RECIPIENT: &str = "user";
+        pub const RECIPIENT: &str = "recipient";
     }
 }
 

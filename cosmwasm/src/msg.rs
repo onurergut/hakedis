@@ -1,5 +1,5 @@
 use cosmwasm_schema::{cw_serde, QueryResponses};
-use cosmwasm_std::{Addr, Binary};
+use cosmwasm_std::{Addr, Binary, Coin};
 
 use crate::{
     models::{reclaim::Proof, reward::PrReward},
@@ -16,6 +16,15 @@ pub struct InstantiateMsg {
     pub verifier_address: Addr,
     pub commitment_delay_min_height: u64,
     pub commitment_delay_max_height: u64,
+    /// Deposit that must be sent with every commit message. It is refunded to the committer when
+    /// the commitment is revealed, and forfeited if the commitment expires and is overwritten.
+    /// This makes it costly to keep someone else's github user id or repo blocked with spam
+    /// commitments. `None` disables the deposit.
+    #[serde(default)]
+    pub commitment_deposit: Option<Coin>,
+    /// Receiver of forfeited deposits. If `None`, forfeited deposits stay in the contract.
+    #[serde(default)]
+    pub treasury: Option<Addr>,
 }
 
 #[cw_serde]

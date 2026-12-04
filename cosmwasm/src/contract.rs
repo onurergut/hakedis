@@ -1,6 +1,6 @@
 use cosmwasm_std::{
-    ensure, to_json_binary, to_json_string, wasm_execute, Addr, Binary, Deps, DepsMut, Env, Event,
-    MessageInfo, Response, StdResult, SubMsg, WasmMsg,
+    ensure, to_json_binary, to_json_string, wasm_execute, Addr, BankMsg, Binary, Coin, Deps,
+    DepsMut, Env, Event, MessageInfo, Response, StdResult, SubMsg, Uint128, WasmMsg,
 };
 use cw_storage_plus::{Map, PrimaryKey};
 use serde::{de::DeserializeOwned, Serialize};
@@ -41,6 +41,8 @@ pub fn instantiate(
         verifier_address: msg.verifier_address,
         commitment_delay_min_height: msg.commitment_delay_min_height,
         commitment_delay_max_height: msg.commitment_delay_max_height,
+        commitment_deposit: msg.commitment_deposit,
+        treasury: msg.treasury,
     };
 
     CONFIG.save(deps.storage, &state)?;
@@ -108,7 +110,7 @@ pub fn migrate(_: DepsMut, _: Env, _: MigrateMsg) -> StdResult<Response> {
 pub fn execute(
     mut deps: DepsMut,
     env: Env,
-    _info: MessageInfo,
+    info: MessageInfo,
     msg: ExecuteMsg,
 ) -> Result<Response, Error> {
     let config = CONFIG.load(deps.storage).expect("config must exist");
@@ -117,6 +119,7 @@ pub fn execute(
         ExecuteMsg::CommitRepo(msg) => commit(
             &mut deps,
             &env,
+            &info,
             msg.repo,
             msg.config,
             msg.commitment_key,
@@ -128,6 +131,7 @@ pub fn execute(
         ExecuteMsg::CommitAccount(msg) => commit(
             &mut deps,
             &env,
+            &info,
             msg.github_user_id,
             msg.recipient_address,
             msg.commitment_key,
@@ -150,22 +154,31 @@ pub fn execute(
     }
 }
 
-#[allow(clippy::needless_pass_by_value)] // leave me alone man
+#[allow(clippy::needless_pass_by_value, clippy::too_many_arguments)]
 fn commit<'a, Key: PrimaryKey<'a>, Value: Clone + Serialize + DeserializeOwned>(
     deps: &mut DepsMut,
     env: &Env,
+    info: &MessageInfo,
     key: Key,
     value: Value,
     commitment_key: Binary,
     store: &Map<Key, Commitment<Value>>,
     config: &Config,
 ) -> Result<Response, Error> {
+    let mut response = Response::new();
+
     if let Some(commitment) = store
         .may_load(deps.storage, key.clone())
         .expect(STORAGE_ACCESS_INFALLIBLE_MSG)
     {
         if env.block.height - commitment.commitment_height >= config.commitment_delay_max_height {
-            // ok, expired
+            // expired: the old commitment is overwritten and its deposit is forfeited
+            if let (Some(treasury), false) = (&config.treasury, commitment.deposit.is_empty()) {
+                response = response.add_message(BankMsg::Send {
+                    to_address: treasury.to_string(),
+                    amount: commitment.deposit,
+                });
+            }
         } else {
             return Err(Error::CommitmentAlreadyExists(commitment_key));
         }
@@ -176,6 +189,22 @@ fn commit<'a, Key: PrimaryKey<'a>, Value: Clone + Serialize + DeserializeOwned>(
         Error::InvalidCommitmentLength(commitment_key.len())
     );
 
+    let deposit = match &config.commitment_deposit {
+        Some(required) => {
+            let sent = info
+                .funds
+                .iter()
+                .find(|c| c.denom == required.denom)
+                .map_or(Uint128::zero(), |c| c.amount);
+            ensure!(
+                sent >= required.amount,
+                Error::InsufficientDeposit(required.clone())
+            );
+            vec![Coin::new(sent, required.denom.clone())]
+        }
+        None => vec![],
+    };
+
     store
         .save(
             deps.storage,
@@ -183,17 +212,25 @@ fn commit<'a, Key: PrimaryKey<'a>, Value: Clone + Serialize + DeserializeOwned>(
             &Commitment {
                 commitment_key,
                 commitment_height: env.block.height,
+                committer: info.sender.clone(),
+                deposit,
                 value: value.clone(),
             },
         )
         .expect(STORAGE_ACCESS_INFALLIBLE_MSG);
 
-    Ok(
-        Response::new().add_event(Event::new("commit").add_attribute(
-            std::str::from_utf8(store.namespace_bytes()).expect("valid utf8; qed;"),
-            to_json_string(&value).expect(SERIALIZATION_INFALLIBLE_MSG),
-        )),
-    )
+    Ok(response.add_event(Event::new("commit").add_attribute(
+        std::str::from_utf8(store.namespace_bytes()).expect("valid utf8; qed;"),
+        to_json_string(&value).expect(SERIALIZATION_INFALLIBLE_MSG),
+    )))
+}
+
+/// Refunds the deposit of a revealed commitment to its committer.
+fn refund_deposit<T>(commitment: &Commitment<T>) -> Option<BankMsg> {
+    (!commitment.deposit.is_empty()).then(|| BankMsg::Send {
+        to_address: commitment.committer.to_string(),
+        amount: commitment.deposit.clone(),
+    })
 }
 
 fn link_repo(
@@ -265,6 +302,7 @@ fn link_repo(
         .expect(STORAGE_ACCESS_INFALLIBLE_MSG);
 
     Ok(Response::new()
+        .add_messages(refund_deposit(&commitment))
         .add_submessages([verify_proof_sub_msg(
             &config.verifier_address,
             msg.repo_admin_permissions_proof,
@@ -318,7 +356,9 @@ fn link_account(
         .save(deps.storage, github_user_id, &msg.recipient_address)
         .expect(STORAGE_ACCESS_INFALLIBLE_MSG);
 
-    Ok(Response::new().add_submessage(verify_proof_sub_msg(&config.verifier_address, msg.proof)))
+    Ok(Response::new()
+        .add_messages(refund_deposit(&commitment))
+        .add_submessage(verify_proof_sub_msg(&config.verifier_address, msg.proof)))
 }
 
 fn reward_pr(deps: &mut DepsMut, msg: RewardPrMsg, config: &Config) -> Result<Response, Error> {
@@ -331,8 +371,8 @@ fn reward_pr(deps: &mut DepsMut, msg: RewardPrMsg, config: &Config) -> Result<Re
 
     let (org, repo, pr_id) = parse_github_api_pull_request_url(&url).ok_or(Error::InvalidPrUrl)?;
 
-    // sanity check
-    assert_eq!(body.number, pr_id);
+    // the proven response must belong to the requested pull request
+    ensure!(body.number == pr_id, Error::InvalidPrUrl);
 
     let recipient_address = USERS
         .may_load(deps.storage, body.user.id)
@@ -349,6 +389,11 @@ fn reward_pr(deps: &mut DepsMut, msg: RewardPrMsg, config: &Config) -> Result<Re
 
     ensure!(body.merged, Error::PrNotMerged);
 
+    let repo_config = REPOS
+        .may_load(deps.storage, (org.to_owned(), repo.to_owned()))
+        .expect(STORAGE_ACCESS_INFALLIBLE_MSG)
+        .ok_or_else(|| Error::RepoNotRegistered(Repo::from((org, repo))))?;
+
     ensure!(
         REWARDED_PRS
             .may_load(deps.storage, (org.to_owned(), repo.to_owned(), body.number))
@@ -363,10 +408,6 @@ fn reward_pr(deps: &mut DepsMut, msg: RewardPrMsg, config: &Config) -> Result<Re
             (org.to_owned(), repo.to_owned(), body.number),
             &(),
         )
-        .expect(STORAGE_ACCESS_INFALLIBLE_MSG);
-
-    let repo_config = REPOS
-        .load(deps.storage, (org.to_owned(), repo.to_owned()))
         .expect(STORAGE_ACCESS_INFALLIBLE_MSG);
 
     Ok(Response::new()
@@ -465,6 +506,8 @@ mod tests {
                 verifier_address: verifier,
                 commitment_delay_min_height: 1,
                 commitment_delay_max_height: 100,
+                commitment_deposit: None,
+                treasury: None,
             },
         )
         .unwrap();

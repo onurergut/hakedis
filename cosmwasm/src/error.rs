@@ -1,4 +1,4 @@
-use cosmwasm_std::Binary;
+use cosmwasm_std::{Binary, Coin};
 
 use crate::state::Repo;
 
@@ -40,4 +40,8 @@ pub enum Error {
     InsufficientPermissions,
     #[error("invalid commitment")]
     InvalidCommitment,
+    #[error("a deposit of at least {0} is required")]
+    InsufficientDeposit(Coin),
+    #[error("repo {}/{} is not registered", .0.org, .0.repo)]
+    RepoNotRegistered(Repo),
 }

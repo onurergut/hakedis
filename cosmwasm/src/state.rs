@@ -1,5 +1,5 @@
 use cosmwasm_schema::cw_serde;
-use cosmwasm_std::{Addr, Binary};
+use cosmwasm_std::{Addr, Binary, Coin};
 use cw_storage_plus::{Item, Key, KeyDeserialize, Map, PrimaryKey};
 
 #[cw_serde]
@@ -7,6 +7,8 @@ pub struct Config {
     pub verifier_address: Addr,
     pub commitment_delay_min_height: u64,
     pub commitment_delay_max_height: u64,
+    pub commitment_deposit: Option<Coin>,
+    pub treasury: Option<Addr>,
 }
 
 pub const CONFIG: Item<Config> = Item::new("config");
@@ -42,6 +44,10 @@ pub struct Commitment<T> {
     pub commitment_key: Binary,
     /// The height that the commitment was stored at.
     pub commitment_height: u64,
+    /// The account that sent the commitment; receives the deposit back on reveal.
+    pub committer: Addr,
+    /// The deposit sent with the commitment.
+    pub deposit: Vec<Coin>,
     /// The value that will be committed.
     pub value: T,
 }
