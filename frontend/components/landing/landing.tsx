@@ -151,7 +151,7 @@ export function Landing() {
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
               </button>
               <a
-                href="https://github.com/atahanyild/hakedis/tree/main/docs/src"
+                href="https://github.com/onurergut/hakedis/tree/main/docs/src"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/60 px-5 py-3 text-sm font-medium text-zinc-200 hover:border-zinc-700 hover:text-white transition-colors"
@@ -177,7 +177,7 @@ export function Landing() {
 
             <div className="p-5 sm:p-6 font-mono text-sm">
               <p className="text-zinc-500">
-                <span className="text-emerald-400">$</span> hakedis claim atahanyild/hakedis#42
+                <span className="text-emerald-400">$</span> hakedis claim onurergut/hakedis#42
               </p>
 
               <ul className="mt-5 space-y-3">

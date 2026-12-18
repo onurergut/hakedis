@@ -6,6 +6,6 @@
 - `valid_repos`, `valid_orgs`: The repos and/or organizations that the contract will reward contributions for. This allows the same rewards to be used for many repositories, while also preventing abuse by not allowing *any* repositories.
 - `cw20_base_code_id`: The code id of the `cw20-base` contract to instantiate for the reward token.
 
-The source code for this contract can be found [here](https://github.com/atahanyild/hakedis/blob/main/cosmwasm/reward/token/).
+The source code for this contract can be found [here](https://github.com/onurergut/hakedis/blob/main/cosmwasm/reward/token/).
 
 [`cw20`]: https://github.com/CosmWasm/cw-plus/blob/main/packages/cw20/README.md

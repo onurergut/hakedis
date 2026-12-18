@@ -1,8 +1,8 @@
 import Logo from "@/asssets/logo";
 
 const links = [
-  { label: "Docs", href: "https://github.com/atahanyild/hakedis/tree/main/docs/src" },
-  { label: "GitHub", href: "https://github.com/atahanyild/hakedis" },
+  { label: "Docs", href: "https://github.com/onurergut/hakedis/tree/main/docs/src" },
+  { label: "GitHub", href: "https://github.com/onurergut/hakedis" },
 ];
 
 export function Footer() {
