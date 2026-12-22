@@ -1,10 +1,10 @@
 import toast from "react-hot-toast";
-import { CosmWasmClient, SigningCosmWasmClient } from "@cosmjs/cosmwasm-stargate";
-import { Decimal } from "@cosmjs/math";
+import { CosmWasmClient } from "@cosmjs/cosmwasm-stargate";
 import { HakedisClient } from "@/ts/hakedis/Hakedis.client";
 import { generateSecret, generateCommitmentKey } from "@/utils/hakedis-helpers";
 import { toBase64 } from "@cosmjs/encoding";
-import { rpc_url, contract_address, backend_url, chain_id, fee_denom, gas_price_amount } from "@/utils/consts";
+import { rpc_url, contract_address, backend_url } from "@/utils/consts";
+import { connectSigningClient } from "@/utils/signing-client";
 import { ConfigItem, RepoDetails, Session } from "./types";
 import { HakedisQueryClient } from "@/ts/hakedis/Hakedis.client";
 import { RepoConfig } from "@/ts/hakedis/Hakedis.types";
@@ -33,15 +33,7 @@ export const repoHelpers = {
       const [org, repo] = selectedRepo.fullName.split("/");
       const repoData = { org, repo };
 
-      const offlineSigner = window.getOfflineSigner?.(chain_id);
-      if (!offlineSigner) throw new Error("No signer available");
-
-      const signingClient = await SigningCosmWasmClient.connectWithSigner(rpc_url, offlineSigner, {
-        gasPrice: {
-          denom: fee_denom,
-          amount: Decimal.fromUserInput(gas_price_amount, 3),
-        },
-      });
+      const signingClient = await connectSigningClient(rpc_url);
 
       const hakedisClient = new HakedisClient(signingClient, keplrWalletAddress, contract_address);
 
@@ -173,15 +165,7 @@ export const repoHelpers = {
         return null;
       }
 
-      const offlineSigner = window.getOfflineSigner?.(chain_id);
-      if (!offlineSigner) throw new Error("No signer available");
-
-      const signingClient = await SigningCosmWasmClient.connectWithSigner(rpc_url, offlineSigner, {
-        gasPrice: {
-          denom: fee_denom,
-          amount: Decimal.fromUserInput(gas_price_amount, 3),
-        },
-      });
+      const signingClient = await connectSigningClient(rpc_url);
 
       const hakedisClient = new HakedisClient(signingClient, keplrWalletAddress, contract_address);
 

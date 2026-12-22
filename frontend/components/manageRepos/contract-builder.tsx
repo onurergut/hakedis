@@ -1,11 +1,10 @@
 import { useEffect, useState } from "react";
-import { SigningCosmWasmClient } from "@cosmjs/cosmwasm-stargate";
-import { Decimal } from "@cosmjs/math";
 import { motion } from "framer-motion";
 
 import { useKeplrWallet } from "@/providers/kepler-context";
 import { Copy, ExternalLink, Loader2, Plus, Rocket, Trash2, X } from "lucide-react";
-import { rpc_url, contract_address, chain_id, fee_denom, gas_price_amount, cw20_base_code_id, token_reward_code_id, contractUrl } from "@/utils/consts";
+import { rpc_url, contract_address, cw20_base_code_id, token_reward_code_id, contractUrl } from "@/utils/consts";
+import { connectSigningClient } from "@/utils/signing-client";
 import Link from "next/link";
 import { FaGithub } from "react-icons/fa";
 
@@ -112,15 +111,7 @@ const ContractBuilder = () => {
     setError(null);
 
     try {
-      const offlineSigner = window.getOfflineSigner?.(chain_id);
-      if (!offlineSigner) throw new Error("No signer available");
-
-      const signingClient = await SigningCosmWasmClient.connectWithSigner(rpc_url, offlineSigner, {
-        gasPrice: {
-          denom: fee_denom,
-          amount: Decimal.fromUserInput(gas_price_amount, 3),
-        },
-      });
+      const signingClient = await connectSigningClient(rpc_url);
 
       const instantiateMsg = {
         config: {

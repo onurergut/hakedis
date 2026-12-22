@@ -1,11 +1,10 @@
 import { toast } from "react-hot-toast";
-import { Decimal } from "@cosmjs/math";
 import { toBase64 } from "@cosmjs/encoding";
 import { sha256 } from "@cosmjs/crypto";
-import { SigningCosmWasmClient } from "@cosmjs/cosmwasm-stargate";
 import { Window as KeplrWindow } from "@keplr-wallet/types";
 import { HakedisClient } from "@/ts/hakedis/Hakedis.client";
-import { backend_url, chain_id, fee_denom, gas_price_amount } from "@/utils/consts";
+import { backend_url } from "@/utils/consts";
+import { connectSigningClient } from "@/utils/signing-client";
 import { commitmentFunds } from "@/utils/commitment-deposit";
 
 declare global {
@@ -88,15 +87,7 @@ export async function handleCommitStep({
 
     const commitmentKey = generateCommitmentKey(newSecret);
 
-    const offlineSigner = window.getOfflineSigner?.(chain_id);
-    if (!offlineSigner) throw new Error("No signer available");
-
-    const signingClient = await SigningCosmWasmClient.connectWithSigner(rpcUrl, offlineSigner, {
-      gasPrice: {
-        denom: fee_denom,
-        amount: Decimal.fromUserInput(gas_price_amount, 3),
-      },
-    });
+    const signingClient = await connectSigningClient(rpcUrl);
 
     const hakedisClient = new HakedisClient(signingClient, keplrWalletAddress, contractAddress);
 
@@ -163,15 +154,7 @@ export async function handleLinkStep({
 
     const { proofData } = await proofResponse.json();
 
-    const offlineSigner = window.getOfflineSigner?.(chain_id);
-    if (!offlineSigner) throw new Error("No signer available");
-
-    const signingClient = await SigningCosmWasmClient.connectWithSigner(rpcUrl, offlineSigner, {
-      gasPrice: {
-        denom: fee_denom,
-        amount: Decimal.fromUserInput(gas_price_amount, 3),
-      },
-    });
+    const signingClient = await connectSigningClient(rpcUrl);
 
     const hakedisClient = new HakedisClient(signingClient, keplrWalletAddress, contractAddress);
 
