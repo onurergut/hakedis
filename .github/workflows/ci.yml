@@ -10,6 +10,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Unit tests
         run: cargo test --workspace
+      - name: Integration tests (all contracts together, simulated chain)
+        run: cargo test --locked
+        working-directory: cosmwasm/integration
       - name: Build WebAssembly (Rust 1.81, compatible with wasmvm)
         run: |
           rustup toolchain install 1.81.0 --profile minimal --target wasm32-unknown-unknown

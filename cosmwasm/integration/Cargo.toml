@@ -1,0 +1,19 @@
+[package]
+name    = "hakedis-integration-tests"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# Standalone crate, not part of the root workspace, so that the test-only dependencies do not end
+# up in the lock file the contracts are built with.
+[workspace]
+
+[dev-dependencies]
+cosmwasm-std         = { version = "2.2.1", features = ["cosmwasm_1_2"] }
+cosmwasm-schema      = "2.2.1"
+cw-multi-test        = { version = "2.3", features = ["cosmwasm_1_2"] }
+cw20                 = "2.0.0"
+cw20-base            = { version = "2.0.0", features = ["library"] }
+hakedis              = { path = "../.." }
+hakedis-nft-reward   = { path = "../reward/nft" }
+hakedis-token-reward = { path = "../reward/token" }
