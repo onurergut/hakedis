@@ -4,13 +4,16 @@
 use cosmwasm_std::{
     coin, coins,
     testing::{message_info, mock_dependencies, mock_env, MockApi, MockQuerier, MockStorage},
-    Addr, BankMsg, Binary, Coin, CosmosMsg, Env, OwnedDeps, Response,
+    to_json_string, Addr, BankMsg, Binary, Coin, CosmosMsg, Env, OwnedDeps, Response,
 };
 
 use crate::{
     contract::{execute, instantiate},
     error::Error,
-    models::reclaim::{ClaimInfo, CompleteClaimData, Proof, SignedClaim},
+    models::{
+        github::GITHUB_USER_URL,
+        reclaim::{ClaimInfo, CompleteClaimData, Proof, SignedClaim, JSON_BODY_RULE, USER_ID_RULE},
+    },
     msg::{
         CommitAccountMsg, CommitRepoMsg, ExecuteMsg, InstantiateMsg, LinkAccountMsg, LinkRepoMsg,
         RewardPrMsg,
@@ -63,11 +66,23 @@ fn exec_as(
     )
 }
 
+fn parameters(url: &str) -> String {
+    let rule = if url == GITHUB_USER_URL {
+        USER_ID_RULE
+    } else {
+        JSON_BODY_RULE
+    };
+    let rule = to_json_string(rule).unwrap();
+    format!(
+        r#"{{"body":"","method":"GET","responseMatches":[{{"type":"regex","value":{rule}}}],"responseRedactions":[],"url":"{url}"}}"#
+    )
+}
+
 fn proof(context: &str, url: &str) -> Proof {
     Proof {
         claim_info: ClaimInfo {
             provider: "http".to_owned(),
-            parameters: format!(r#"{{"body":"","method":"GET","url":"{url}"}}"#),
+            parameters: parameters(url),
             context: context.to_owned(),
         },
         signed_claim: SignedClaim {
@@ -308,9 +323,7 @@ fn reward_with_mismatched_pr_number_returns_typed_error() {
     register_repo(&mut deps, &env, "org", "repo", 1);
 
     let mut proof = pr_proof("org", "repo", 7, 1);
-    proof.claim_info.parameters =
-        r#"{"body":"","method":"GET","url":"https://api.github.com/repos/org/repo/pulls/8"}"#
-            .to_owned();
+    proof.claim_info.parameters = parameters("https://api.github.com/repos/org/repo/pulls/8");
     let err = exec_as(
         &mut deps,
         &env,

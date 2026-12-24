@@ -14,6 +14,8 @@ pub mod utils;
 
 #[cfg(test)]
 mod tests_deposit;
+#[cfg(test)]
+mod tests_proof_source;
 
 pub mod event {
     pub const REWARD: &str = "reward";

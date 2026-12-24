@@ -44,4 +44,8 @@ pub enum Error {
     InsufficientDeposit(Coin),
     #[error("repo {}/{} is not registered", .0.org, .0.repo)]
     RepoNotRegistered(Repo),
+    #[error("the proof was not made for the expected github request")]
+    UnexpectedProofRequest,
+    #[error("pr {0} has no label with a configured reward")]
+    NoRewards(u64),
 }

@@ -9,8 +9,10 @@ use crate::{
     error::Error,
     event,
     models::{
-        github::{PrBody, UserRepoBody},
-        reclaim::{JsonExtractedParameters, Proof, UserExtractedParameters},
+        github::{PrBody, UserRepoBody, GITHUB_USER_URL},
+        reclaim::{
+            JsonExtractedParameters, Proof, UserExtractedParameters, JSON_BODY_RULE, USER_ID_RULE,
+        },
     },
     msg::{
         ExecuteMsg, InstantiateMsg, LinkAccountMsg, LinkRepoMsg, MigrateMsg, PrEligibility,
@@ -252,7 +254,9 @@ fn link_repo(
         Error::InsufficientPermissions
     );
 
-    let parameters = msg.repo_admin_permissions_proof.deserialize_parameters()?;
+    let parameters = msg
+        .repo_admin_permissions_proof
+        .expect_rule(JSON_BODY_RULE)?;
     let (org, repo) =
         parse_github_api_repos_url(&parameters.url).ok_or(Error::InvalidCollaboratorUrl)?;
 
@@ -318,6 +322,11 @@ fn link_account(
 ) -> Result<Response, Error> {
     ensure_new_proof(deps, &msg.proof)?;
 
+    ensure!(
+        msg.proof.expect_rule(USER_ID_RULE)?.url == GITHUB_USER_URL,
+        Error::UnexpectedProofRequest
+    );
+
     let context = msg.proof.deserialize_context::<UserExtractedParameters>()?;
 
     let github_user_id = context
@@ -367,7 +376,7 @@ fn reward_pr(deps: &mut DepsMut, msg: RewardPrMsg, config: &Config) -> Result<Re
     let body = serde_json_wasm::from_str::<PrBody>(&context.extracted_parameters.json)
         .map_err(Error::InvalidExtractedParameters)?;
 
-    let url = msg.proof.deserialize_parameters()?.url;
+    let url = msg.proof.expect_rule(JSON_BODY_RULE)?.url;
 
     let (org, repo, pr_id) = parse_github_api_pull_request_url(&url).ok_or(Error::InvalidPrUrl)?;
 
@@ -400,6 +409,16 @@ fn reward_pr(deps: &mut DepsMut, msg: RewardPrMsg, config: &Config) -> Result<Re
             .expect(STORAGE_ACCESS_INFALLIBLE_MSG)
             .is_none(),
         Error::PrAlreadyRewarded(body.number)
+    );
+
+    // anyone can submit the proof of a merged PR; without this check, doing so before the PR is
+    // labeled would mark it as rewarded without paying anything
+    ensure!(
+        body.labels.iter().any(|label| repo_config
+            .label_configs
+            .iter()
+            .any(|label_config| label_config.label_id == label.id)),
+        Error::NoRewards(body.number)
     );
 
     REWARDED_PRS
@@ -516,10 +535,18 @@ mod tests {
     }
 
     fn proof(context: &str, url: &str) -> Proof {
+        let rule = if url == GITHUB_USER_URL {
+            USER_ID_RULE
+        } else {
+            JSON_BODY_RULE
+        };
+        let rule = to_json_string(rule).unwrap();
         Proof {
             claim_info: ClaimInfo {
                 provider: "http".to_owned(),
-                parameters: format!(r#"{{"body":"","method":"GET","url":"{url}"}}"#),
+                parameters: format!(
+                    r#"{{"body":"","method":"GET","responseMatches":[{{"type":"regex","value":{rule}}}],"responseRedactions":[],"url":"{url}"}}"#
+                ),
                 context: context.to_owned(),
             },
             signed_claim: SignedClaim {

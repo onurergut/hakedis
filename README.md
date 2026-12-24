@@ -35,6 +35,10 @@ To prove a pull request has been completed, we use the [get a pull request] endp
 
 To prove a user is an admin in a repository (and therefore is able to set up the repo in **Hakediş**), we use the [get a repository] endpoint, which returns an additional `permission` key if called with the token of an authenticated user. This which ensures that the submitting user has admin permissions for the repository.
 
+### Request Check
+
+The attestor signs whichever request and extraction rule the prover chooses, so a valid signature alone only shows that _some_ response contained the data. The contract therefore also checks the signed request parameters: the method, the URL of the endpoint, and the exact extraction rule. A proof made from any other endpoint (e.g. the public profile of another user) is rejected.
+
 ## Commit/Reveal Scheme
 
 `zkTLS` proofs to authenticated endpoints must be treated with care. Since they are verified on-chain, it is possible for a proof to be "stolen" and frontrun when it is submitted:
@@ -49,7 +53,7 @@ To prevent this from happening, we use a two-step commit/reveal scheme inspired 
 A secret is generated client side, and then the sha256 sum of this secret is committed as the key to the (key, value) tuple that will later be sent with a valid proof. Once this is committed on chain, the off-chain client can then read the commitment and ensure that it was indeed committed as expected (i.e. that it was not frontrun), and then submit a second transaction which itself contains the the `zkTLS` proof, along with the raw secret. Since only one commitement can be submitted per key, it is not possible for this proof to be frontrun.
 
 > \[!NOTE\]
-> This commit/reveal scheme is vulnerable to spam, where a malicious user could repeatedly "claim" a key by submitting a garbage commitment with the key. A potential mitigation for this could be to require a certain amount of funds to be locked on commit, with the funds only being returned on successful claim of that commit. (This could also be an additional revenue stream for **Hakediş**, where we take a fee from each commit.)
+> A malicious user could repeatedly "claim" keys by submitting garbage commitments. To make this costly, every commitment locks a deposit, which is only returned when the commitment is revealed in time; the deposit of an expired commitment goes to the treasury when it is replaced.
 
 ## Useful Links
 
