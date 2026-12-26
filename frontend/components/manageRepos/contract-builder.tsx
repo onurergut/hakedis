@@ -169,26 +169,26 @@ const ContractBuilder = () => {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="rounded-xl border border-zinc-800 bg-[#0A0A0A] p-6 shadow-lg"
+        className="rounded-xl border border-zinc-300 bg-white p-6 shadow-lg"
       >
         {error && (
-          <div className="mb-4 p-4 rounded-lg bg-red-900/20 border border-red-900 text-red-400">
+          <div className="mb-4 p-4 rounded-lg bg-red-50 border border-red-300 text-red-700">
             {error}
           </div>
         )}
 
         <div className="space-y-6">
-          <div className="border-b border-zinc-800 pb-4">
-            <h2 className="text-2xl font-semibold text-green-400">Create New Token Contract</h2>
-            <p className="mt-1 text-sm text-zinc-400">Configure your token parameters below</p>
+          <div className="border-b border-zinc-300 pb-4">
+            <h2 className="text-2xl font-semibold text-emerald-700">Create New Token Contract</h2>
+            <p className="mt-1 text-sm text-zinc-600">Configure your token parameters below</p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <label className="text-sm font-medium text-zinc-300">Token Name</label>
+                <label className="text-sm font-medium text-zinc-700">Token Name</label>
                 <input
-                  className="w-full px-4 py-3 rounded-lg bg-[#09090B] text-zinc-200 border border-zinc-800 focus:border-green-400/50 focus:outline-none focus:ring-0 transition-all"
+                  className="w-full px-4 py-3 rounded-lg bg-white text-zinc-800 border border-zinc-300 focus:border-emerald-600 focus:outline-none focus:ring-0 transition-all"
                   value={formData.name}
                   onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
                   placeholder="My Token"
@@ -197,9 +197,9 @@ const ContractBuilder = () => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium text-zinc-300">Token Symbol</label>
+                <label className="text-sm font-medium text-zinc-700">Token Symbol</label>
                 <input
-                  className="w-full px-4 py-3 rounded-lg bg-[#09090B] text-zinc-200 border border-zinc-800 focus:border-green-400/50 focus:outline-none focus:ring-0 transition-all"
+                  className="w-full px-4 py-3 rounded-lg bg-white text-zinc-800 border border-zinc-300 focus:border-emerald-600 focus:outline-none focus:ring-0 transition-all"
                   value={formData.symbol}
                   onChange={(e) => setFormData((prev) => ({ ...prev, symbol: e.target.value }))}
                   placeholder="MTK"
@@ -208,10 +208,10 @@ const ContractBuilder = () => {
               </div>
 
               <div className="space-y-2">
-                <label className="text-sm font-medium text-zinc-300">Decimals</label>
+                <label className="text-sm font-medium text-zinc-700">Decimals</label>
                 <input
                   type="number"
-                  className="w-full px-4 py-3 rounded-lg bg-[#09090B] text-zinc-200 border border-zinc-800 focus:border-green-400/50 focus:outline-none focus:ring-0 transition-all"
+                  className="w-full px-4 py-3 rounded-lg bg-white text-zinc-800 border border-zinc-300 focus:border-emerald-600 focus:outline-none focus:ring-0 transition-all"
                   value={formData.decimals}
                   onChange={(e) =>
                     setFormData((prev) => ({
@@ -224,12 +224,12 @@ const ContractBuilder = () => {
               </div>
             </div>
 
-            <div className="space-y-3 border-t border-zinc-800 pt-4">
-              <h3 className="text-lg font-medium text-zinc-300">Valid Organizations</h3>
+            <div className="space-y-3 border-t border-zinc-300 pt-4">
+              <h3 className="text-lg font-medium text-zinc-700">Valid Organizations</h3>
 
               <div className="flex items-center gap-2">
                 <input
-                  className="flex-1 px-4 py-3 rounded-lg bg-[#09090B] text-zinc-200 border border-zinc-800 focus:border-green-400/50 focus:outline-none focus:ring-0 transition-all"
+                  className="flex-1 px-4 py-3 rounded-lg bg-white text-zinc-800 border border-zinc-300 focus:border-emerald-600 focus:outline-none focus:ring-0 transition-all"
                   value={formData.newOrg}
                   onChange={(e) => setFormData((prev) => ({ ...prev, newOrg: e.target.value }))}
                   onKeyDown={(e) => {
@@ -244,7 +244,7 @@ const ContractBuilder = () => {
                 <button
                   type="button"
                   onClick={handleAddOrg}
-                  className="p-3 rounded-lg bg-[#09090B] text-green-400 hover:bg-zinc-700 transition-colors border border-zinc-800"
+                  className="p-3 rounded-lg bg-white text-emerald-700 hover:bg-zinc-200 transition-colors border border-zinc-300"
                 >
                   <Plus className="w-5 h-5" />
                 </button>
@@ -255,13 +255,13 @@ const ContractBuilder = () => {
                   {formData.validOrgs.map((org, index) => (
                     <div
                       key={`org-${index}`}
-                      className="flex items-center gap-1 px-3 py-1 rounded-md bg-zinc-800 text-zinc-300"
+                      className="flex items-center gap-1 px-3 py-1 rounded-md bg-zinc-200 text-zinc-700"
                     >
                       <span className="text-sm">{org}</span>
                       <button
                         type="button"
                         onClick={() => handleRemoveOrg(index)}
-                        className="text-zinc-400 hover:text-red-400"
+                        className="text-zinc-600 hover:text-red-700"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -271,13 +271,13 @@ const ContractBuilder = () => {
               )}
             </div>
 
-            <div className="space-y-3 border-t border-zinc-800 pt-4">
-              <h3 className="text-lg font-medium text-zinc-300">Valid Repositories</h3>
+            <div className="space-y-3 border-t border-zinc-300 pt-4">
+              <h3 className="text-lg font-medium text-zinc-700">Valid Repositories</h3>
 
               <div className="flex items-center gap-2">
                 <div className="flex-1 flex gap-2">
                   <input
-                    className="w-1/2 px-4 py-3 rounded-lg bg-[#09090B] text-zinc-200 border border-zinc-800 focus:border-green-400/50 focus:outline-none focus:ring-0 transition-all"
+                    className="w-1/2 px-4 py-3 rounded-lg bg-white text-zinc-800 border border-zinc-300 focus:border-emerald-600 focus:outline-none focus:ring-0 transition-all"
                     value={formData.newRepoOrg}
                     onChange={(e) =>
                       setFormData((prev) => ({
@@ -293,9 +293,9 @@ const ContractBuilder = () => {
                     }}
                     placeholder="Organization"
                   />
-                  <span className="flex items-center text-zinc-400">/</span>
+                  <span className="flex items-center text-zinc-600">/</span>
                   <input
-                    className="w-1/2 px-4 py-3 rounded-lg bg-[#09090B] text-zinc-200 border border-zinc-800 focus:border-green-400/50 focus:outline-none focus:ring-0 transition-all"
+                    className="w-1/2 px-4 py-3 rounded-lg bg-white text-zinc-800 border border-zinc-300 focus:border-emerald-600 focus:outline-none focus:ring-0 transition-all"
                     value={formData.newRepoName}
                     onChange={(e) =>
                       setFormData((prev) => ({
@@ -316,7 +316,7 @@ const ContractBuilder = () => {
                 <button
                   type="button"
                   onClick={handleAddRepo}
-                  className="p-3 rounded-lg bg-[#09090B] text-green-400 hover:bg-zinc-700 transition-colors border border-zinc-800"
+                  className="p-3 rounded-lg bg-white text-emerald-700 hover:bg-zinc-200 transition-colors border border-zinc-300"
                 >
                   <Plus className="w-5 h-5" />
                 </button>
@@ -327,16 +327,16 @@ const ContractBuilder = () => {
                   {formData.validRepos.map((repo, index) => (
                     <div
                       key={`repo-${index}`}
-                      className="flex items-center gap-1 px-3 py-1 rounded-md bg-zinc-800 text-zinc-300"
+                      className="flex items-center gap-1 px-3 py-1 rounded-md bg-zinc-200 text-zinc-700"
                     >
-                      <FaGithub className="w-3 h-3 text-zinc-400" />
+                      <FaGithub className="w-3 h-3 text-zinc-600" />
                       <span className="text-sm">
                         {repo.org}/{repo.repo}
                       </span>
                       <button
                         type="button"
                         onClick={() => handleRemoveRepo(index)}
-                        className="text-zinc-400 hover:text-red-400"
+                        className="text-zinc-600 hover:text-red-700"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -349,7 +349,7 @@ const ContractBuilder = () => {
             <button
               type="submit"
               disabled={deploying}
-              className="w-full py-3 px-6 rounded-lg bg-[#09090B] text-[#c1c1c7] hover:bg-zinc-700 transition-colors border border-zinc-800 flex items-center justify-center gap-2"
+              className="w-full py-3 px-6 rounded-lg bg-white text-zinc-700 hover:bg-zinc-200 transition-colors border border-zinc-300 flex items-center justify-center gap-2"
             >
               {deploying ? (
                 <>
@@ -369,13 +369,13 @@ const ContractBuilder = () => {
 
       {deployedContracts.length > 0 && (
         <div className="space-y-6">
-          <div className="border-b border-zinc-800 pb-4">
-            <h2 className="text-2xl font-semibold text-green-400">
-              <span className="bg-gradient-to-r from-green-400 to-green-600 bg-clip-text text-transparent">
+          <div className="border-b border-zinc-300 pb-4">
+            <h2 className="text-2xl font-semibold text-emerald-700">
+              <span className="bg-gradient-to-r from-emerald-600 to-emerald-700 bg-clip-text text-transparent">
                 Configured Contracts
               </span>
             </h2>
-            <p className="mt-1 text-sm text-zinc-400">Previously deployed token contracts</p>
+            <p className="mt-1 text-sm text-zinc-600">Previously deployed token contracts</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {deployedContracts.map((contract, index) => (
@@ -383,7 +383,7 @@ const ContractBuilder = () => {
                 key={index}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="group relative rounded-xl border border-zinc-800 bg-[#0A0A0A] p-6 shadow-lg hover:border-green-400/30 transition-colors"
+                className="group relative rounded-xl border border-zinc-300 bg-white p-6 shadow-lg hover:border-emerald-600 transition-colors"
               >
                 <button
                   onClick={() => {
@@ -391,7 +391,7 @@ const ContractBuilder = () => {
                     setDeployedContracts(updatedContracts);
                     localStorage.setItem("deployedContracts", JSON.stringify(updatedContracts));
                   }}
-                  className="absolute top-1 left-1 p-1 rounded-full  text-zinc-400 hover:text-red-400 transition-colors"
+                  className="absolute top-1 left-1 p-1 rounded-full  text-zinc-600 hover:text-red-700 transition-colors"
                   title="Delete contract configuration"
                 >
                   <Trash2 className="w-3 h-3" />
@@ -399,41 +399,41 @@ const ContractBuilder = () => {
 
                 <div className="flex flex-col gap-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-lg font-semibold text-zinc-200">
+                    <h3 className="text-lg font-semibold text-zinc-800">
                       {contract.name}
-                      <span className="ml-2 text-green-400">({contract.symbol})</span>
+                      <span className="ml-2 text-emerald-700">({contract.symbol})</span>
                     </h3>
                     <Link
                       href={contractUrl(contract.address)}
                       target="_blank"
                     >
-                      <ExternalLink className="w-4 h-4 text-green-400 hover:text-green-500 transition-colors" />
+                      <ExternalLink className="w-4 h-4 text-emerald-700 hover:text-emerald-800 transition-colors" />
                     </Link>
                   </div>
                   <div className="space-y-2">
                     <div className="flex items-center gap-2 text-sm">
-                      <span className="text-zinc-400">Address:</span>
-                      <span className="text-zinc-300 font-mono truncate">{contract.address}</span>
+                      <span className="text-zinc-600">Address:</span>
+                      <span className="text-zinc-700 font-mono truncate">{contract.address}</span>
                       <button
                         onClick={() => navigator.clipboard.writeText(contract.address)}
-                        className="text-zinc-500 hover:text-green-400 transition-colors"
+                        className="text-zinc-600 hover:text-emerald-800 transition-colors"
                       >
                         <Copy className="w-4 h-4" />
                       </button>
                     </div>
                     <div className="flex items-center gap-2 text-sm">
-                      <span className="text-zinc-400">Decimals:</span>
-                      <span className="text-zinc-300">{contract.decimals}</span>
+                      <span className="text-zinc-600">Decimals:</span>
+                      <span className="text-zinc-700">{contract.decimals}</span>
                     </div>
 
                     {contract.validOrgs && contract.validOrgs.length > 0 && (
                       <div className="mt-3">
-                        <div className="text-sm text-zinc-400 mb-1">Valid Organizations:</div>
+                        <div className="text-sm text-zinc-600 mb-1">Valid Organizations:</div>
                         <div className="flex flex-wrap gap-1.5">
                           {contract.validOrgs.map((org, idx) => (
                             <span
                               key={`org-${idx}`}
-                              className="px-2 py-0.5 text-xs rounded bg-zinc-800 text-zinc-300"
+                              className="px-2 py-0.5 text-xs rounded bg-zinc-200 text-zinc-700"
                             >
                               {org}
                             </span>
@@ -444,14 +444,14 @@ const ContractBuilder = () => {
 
                     {contract.validRepos && contract.validRepos.length > 0 && (
                       <div className="mt-3">
-                        <div className="text-sm text-zinc-400 mb-1">Valid Repositories:</div>
+                        <div className="text-sm text-zinc-600 mb-1">Valid Repositories:</div>
                         <div className="flex flex-wrap gap-1.5">
                           {contract.validRepos.map((repo, idx) => (
                             <span
                               key={`repo-${idx}`}
-                              className="flex items-center gap-1 px-2 py-0.5 text-xs rounded bg-zinc-800 text-zinc-300"
+                              className="flex items-center gap-1 px-2 py-0.5 text-xs rounded bg-zinc-200 text-zinc-700"
                             >
-                              <FaGithub className="w-3 h-3 text-zinc-400" />
+                              <FaGithub className="w-3 h-3 text-zinc-600" />
                               {`${repo.org}/${repo.repo}`}
                             </span>
                           ))}

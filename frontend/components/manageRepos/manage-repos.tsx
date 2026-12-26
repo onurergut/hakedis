@@ -183,14 +183,14 @@ export function ManageReposTab() {
   if (loading || loadingDetails) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
+        <Loader2 className="w-8 h-8 animate-spin text-emerald-700" />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="text-center text-red-400 py-8">
+      <div className="text-center text-red-700 py-8">
         <p>{error}</p>
       </div>
     );
@@ -211,14 +211,14 @@ export function ManageReposTab() {
   return (
     <div className="space-y-8">
       {allRepos.length > 0 && (
-        <div className="relative border-b border-zinc-800/50">
+        <div className="relative border-b border-zinc-300">
           <div className="flex gap-8 pb-2">
             <button onClick={() => setActiveTab("manage-repos")} className="relative px-1 py-3">
               <span
                 className={`text-xl font-semibold transition-colors ${
                   activeTab === "manage-repos"
-                    ? "text-green-400"
-                    : "text-zinc-400 hover:text-zinc-200"
+                    ? "text-emerald-700"
+                    : "text-zinc-600 hover:text-zinc-800"
                 }`}
               >
                 Connected Repos
@@ -226,7 +226,7 @@ export function ManageReposTab() {
               {activeTab === "manage-repos" && (
                 <motion.div
                   layoutId="tab-underline"
-                  className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-green-400/0 via-green-400 to-green-400/0"
+                  className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-emerald-600/0 via-emerald-600 to-emerald-600/0"
                   transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                 />
               )}
@@ -235,8 +235,8 @@ export function ManageReposTab() {
               <span
                 className={`text-xl font-semibold transition-colors ${
                   activeTab === "contract-builder"
-                    ? "text-green-400"
-                    : "text-zinc-400 hover:text-zinc-200"
+                    ? "text-emerald-700"
+                    : "text-zinc-600 hover:text-zinc-800"
                 }`}
               >
                 Build Contract
@@ -244,7 +244,7 @@ export function ManageReposTab() {
               {activeTab === "contract-builder" && (
                 <motion.div
                   layoutId="tab-underline"
-                  className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-green-400/0 via-green-400 to-green-400/0"
+                  className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-emerald-600/0 via-emerald-600 to-emerald-600/0"
                   transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                 />
               )}
@@ -261,24 +261,24 @@ export function ManageReposTab() {
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
               <div className="relative w-full md:w-64">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Search size={16} className="text-zinc-400" />
+                  <Search size={16} className="text-zinc-600" />
                 </div>
                 <input
                   type="text"
                   placeholder="Search repositories..."
                   value={searchQuery}
                   onChange={handleSearchChange}
-                  className="block w-full pl-10 pr-3 py-2 border border-zinc-700 rounded-md bg-zinc-800/30 text-zinc-200 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-green-400 focus:border-green-400"
+                  className="block w-full pl-10 pr-3 py-2 border border-zinc-400 rounded-md bg-zinc-100 text-zinc-800 placeholder-zinc-500 focus:outline-none focus:ring-1 focus:ring-emerald-600 focus:border-emerald-600"
                 />
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-zinc-400 text-sm">Sort by:</span>
+                <span className="text-zinc-600 text-sm">Sort by:</span>
                 <div className="relative inline-block">
                   <select
                     value={sortOption}
                     onChange={(e) => handleSortChange(e.target.value as SortOption)}
-                    className="appearance-none pl-3 pr-8 py-2 border border-zinc-700 rounded-md bg-zinc-800/30 text-zinc-200 focus:outline-none focus:ring-1 focus:ring-green-400 focus:border-green-400"
+                    className="appearance-none pl-3 pr-8 py-2 border border-zinc-400 rounded-md bg-zinc-100 text-zinc-800 focus:outline-none focus:ring-1 focus:ring-emerald-600 focus:border-emerald-600"
                   >
                     <option value="newest">Date (Newest first)</option>
                     <option value="oldest">Date (Oldest first)</option>
@@ -287,9 +287,9 @@ export function ManageReposTab() {
                   </select>
                   <div className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
                     {sortOption === "newest" || sortOption === "name-desc" ? (
-                      <SortDesc size={16} className="text-zinc-400" />
+                      <SortDesc size={16} className="text-zinc-600" />
                     ) : (
-                      <SortAsc size={16} className="text-zinc-400" />
+                      <SortAsc size={16} className="text-zinc-600" />
                     )}
                   </div>
                 </div>
@@ -298,7 +298,7 @@ export function ManageReposTab() {
 
             {filteredRepos.length === 0 ? (
               <div className="text-center py-12">
-                <p className="text-zinc-400">No repositories match your search.</p>
+                <p className="text-zinc-600">No repositories match your search.</p>
               </div>
             ) : (
               <RepoList repos={filteredRepos} onRepoClick={handleRepoClick} />
@@ -311,15 +311,15 @@ export function ManageReposTab() {
                   disabled={!pagination.hasPreviousPage}
                   className={`flex items-center gap-1 px-3 py-2 rounded-md transition-colors ${
                     pagination.hasPreviousPage
-                      ? "bg-zinc-800 hover:bg-zinc-700 text-zinc-100"
-                      : "bg-zinc-800/50 text-zinc-500 cursor-not-allowed"
+                      ? "bg-zinc-200 hover:bg-zinc-200 text-zinc-900"
+                      : "bg-zinc-100 text-zinc-600 cursor-not-allowed"
                   }`}
                 >
                   <ChevronLeft size={16} />
                   Previous
                 </button>
 
-                <span className="text-zinc-400">
+                <span className="text-zinc-600">
                   Page {pagination.page}
                   {pagination.totalCount > 0 &&
                     ` of ${Math.ceil(pagination.totalCount / pagination.perPage)}`}
@@ -330,8 +330,8 @@ export function ManageReposTab() {
                   disabled={!pagination.hasNextPage}
                   className={`flex items-center gap-1 px-3 py-2 rounded-md transition-colors ${
                     pagination.hasNextPage
-                      ? "bg-zinc-800 hover:bg-zinc-700 text-zinc-100"
-                      : "bg-zinc-800/50 text-zinc-500 cursor-not-allowed"
+                      ? "bg-zinc-200 hover:bg-zinc-200 text-zinc-900"
+                      : "bg-zinc-100 text-zinc-600 cursor-not-allowed"
                   }`}
                 >
                   Next

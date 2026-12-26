@@ -67,7 +67,7 @@ export function NavBar({ session, activeTab, setActiveTab }: Props) {
 
   return (
     <header className="fixed w-full top-0 z-50">
-      <div className="absolute inset-0 bg-[#0A0A0A]/90 backdrop-blur-lg border-b border-zinc-800/50" />
+      <div className="absolute inset-0 bg-white backdrop-blur-lg border-b border-zinc-300" />
 
       <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-emerald-500/0 via-emerald-500/70 to-emerald-500/0">
         <div className="w-full h-px bg-gradient-to-r from-emerald-500/0 via-emerald-500/20 to-emerald-500/0" />
@@ -85,17 +85,17 @@ export function NavBar({ session, activeTab, setActiveTab }: Props) {
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             >
               <div
-                className="w-5 h-0.5 bg-emerald-400 mb-1 transform transition-transform duration-200 ease-in-out"
+                className="w-5 h-0.5 bg-emerald-600 mb-1 transform transition-transform duration-200 ease-in-out"
                 style={{
                   transform: isMobileMenuOpen ? "rotate(45deg) translate(4px, 4px)" : "none",
                 }}
               />
               <div
-                className="w-5 h-0.5 bg-emerald-400 mb-1 transition-opacity duration-200 ease-in-out"
+                className="w-5 h-0.5 bg-emerald-600 mb-1 transition-opacity duration-200 ease-in-out"
                 style={{ opacity: isMobileMenuOpen ? 0 : 1 }}
               />
               <div
-                className="w-5 h-0.5 bg-emerald-400 transform transition-transform duration-200 ease-in-out"
+                className="w-5 h-0.5 bg-emerald-600 transform transition-transform duration-200 ease-in-out"
                 style={{
                   transform: isMobileMenuOpen ? "rotate(-45deg) translate(4px, -4px)" : "none",
                 }}
@@ -122,8 +122,8 @@ export function NavBar({ session, activeTab, setActiveTab }: Props) {
                     <span
                       className={`transition-colors duration-200 ${
                         activeTab === tab.id
-                          ? "text-emerald-400"
-                          : "text-zinc-400 group-hover:text-emerald-300"
+                          ? "text-emerald-700"
+                          : "text-zinc-600 group-hover:text-emerald-800"
                       }`}
                     >
                       {tab.icon}
@@ -131,8 +131,8 @@ export function NavBar({ session, activeTab, setActiveTab }: Props) {
                     <span
                       className={`text-xs lg:text-sm font-medium transition-colors duration-200 ${
                         activeTab === tab.id
-                          ? "text-emerald-400"
-                          : "text-zinc-400 group-hover:text-emerald-300"
+                          ? "text-emerald-700"
+                          : "text-zinc-600 group-hover:text-emerald-800"
                       }`}
                     >
                       {tab.label}
@@ -151,7 +151,7 @@ export function NavBar({ session, activeTab, setActiveTab }: Props) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.2 }}
-              className="absolute top-16 left-0 right-0 bg-zinc-900/50 backdrop-blur-sm border-b border-zinc-800 py-2 md:hidden z-50"
+              className="absolute top-16 left-0 right-0 bg-zinc-100 backdrop-blur-sm border-b border-zinc-300 py-2 md:hidden z-50"
             >
               {tabs.map((tab) => (
                 <motion.button
@@ -164,13 +164,13 @@ export function NavBar({ session, activeTab, setActiveTab }: Props) {
                   whileTap={{ scale: 0.98 }}
                 >
                   <span
-                    className={`${activeTab === tab.id ? "text-emerald-400" : "text-zinc-400"}`}
+                    className={`${activeTab === tab.id ? "text-emerald-700" : "text-zinc-600"}`}
                   >
                     {tab.icon}
                   </span>
                   <span
                     className={`text-sm font-medium ${
-                      activeTab === tab.id ? "text-emerald-400" : "text-zinc-400"
+                      activeTab === tab.id ? "text-emerald-700" : "text-zinc-600"
                     }`}
                   >
                     {tab.label}
@@ -185,15 +185,15 @@ export function NavBar({ session, activeTab, setActiveTab }: Props) {
           {session ? (
             <>
               {keplrWalletAddress ? (
-                <div className="hidden sm:flex items-center rounded-lg gap-2 relative z-10 border px-2 lg:px-3 py-1.5 overflow-hidden border-zinc-800 bg-zinc-900/60">
-                  <FaWallet className="text-emerald-400 w-3.5 h-3.5" />
-                  <span className="text-xs text-zinc-300">
+                <div className="hidden sm:flex items-center rounded-lg gap-2 relative z-10 border px-2 lg:px-3 py-1.5 overflow-hidden border-zinc-300 bg-white">
+                  <FaWallet className="text-emerald-700 w-3.5 h-3.5" />
+                  <span className="text-xs text-zinc-700">
                     {keplrWalletAddress.slice(0, 4)}...
                     {keplrWalletAddress.slice(-4)}
                   </span>
                   <button
                     onClick={disconnectKeplrWallet}
-                    className="text-red-400 hover:text-red-300 transition-colors"
+                    className="text-red-700 hover:text-red-800 transition-colors"
                   >
                     <LogOut className="w-3.5 h-3.5" />
                   </button>
@@ -201,7 +201,7 @@ export function NavBar({ session, activeTab, setActiveTab }: Props) {
               ) : (
                 <button
                   onClick={() => connectKeplrWallet()}
-                  className="flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 rounded-lg border border-zinc-800 px-2 py-1.5 relative overflow-hidden bg-zinc-900/60 hover:bg-zinc-800/40 transition-colors"
+                  className="flex items-center gap-1.5 text-emerald-700 hover:text-emerald-800 rounded-lg border border-zinc-300 px-2 py-1.5 relative overflow-hidden bg-white hover:bg-zinc-100 transition-colors"
                 >
                   <FaWallet className="w-3.5 h-3.5" />
                   <span className="text-xs">Connect</span>
@@ -214,8 +214,8 @@ export function NavBar({ session, activeTab, setActiveTab }: Props) {
                   whileTap={{ scale: 0.95 }}
                   className="relative"
                 >
-                  <div className="p-0.5 rounded-full bg-gradient-to-r from-emerald-400 via-emerald-500 to-emerald-600">
-                    <div className="rounded-full p-0.5 bg-zinc-900 relative">
+                  <div className="p-0.5 rounded-full bg-gradient-to-r from-emerald-600 via-emerald-500 to-emerald-600">
+                    <div className="rounded-full p-0.5 bg-zinc-100 relative">
                       <Image
                         src={session.user?.image || "/placeholder-user.jpg"}
                         alt="Profile"
@@ -224,8 +224,8 @@ export function NavBar({ session, activeTab, setActiveTab }: Props) {
                         className="rounded-full"
                       />
                       <div
-                        className={`absolute -bottom-1 -right-1 w-3 h-3 rounded-full border-2 border-zinc-900 ${
-                          keplrWalletAddress ? "bg-green-400" : "bg-amber-400 animate-pulse"
+                        className={`absolute -bottom-1 -right-1 w-3 h-3 rounded-full border-2 border-zinc-300 ${
+                          keplrWalletAddress ? "bg-emerald-600" : "bg-amber-500 animate-pulse"
                         }`}
                       />
                     </div>
@@ -239,9 +239,9 @@ export function NavBar({ session, activeTab, setActiveTab }: Props) {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 10, scale: 0.95 }}
                       transition={{ duration: 0.2 }}
-                      className="absolute right-0 mt-2 w-56 md:w-64 origin-top-right rounded-lg bg-zinc-900 border border-zinc-800 shadow-xl overflow-hidden z-50"
+                      className="absolute right-0 mt-2 w-56 md:w-64 origin-top-right rounded-lg bg-zinc-100 border border-zinc-300 shadow-xl overflow-hidden z-50"
                     >
-                      <div className="p-3 border-b border-zinc-800">
+                      <div className="p-3 border-b border-zinc-300">
                         <div className="flex items-center gap-3">
                           <div className="relative">
                             <Image
@@ -252,24 +252,24 @@ export function NavBar({ session, activeTab, setActiveTab }: Props) {
                               className="rounded-full"
                             />
                             <div
-                              className={`absolute -bottom-1 -right-1 w-3 h-3 rounded-full border-2 border-zinc-900 ${
-                                keplrWalletAddress ? "bg-green-400" : "bg-amber-400 animate-pulse"
+                              className={`absolute -bottom-1 -right-1 w-3 h-3 rounded-full border-2 border-zinc-300 ${
+                                keplrWalletAddress ? "bg-emerald-600" : "bg-amber-500 animate-pulse"
                               }`}
                             />
                           </div>
                           <div>
-                            <p className="text-xs font-medium text-zinc-200">
+                            <p className="text-xs font-medium text-zinc-800">
                               {session.user?.name}
                             </p>
-                            <p className="text-xs text-zinc-400">{session.user?.email}</p>
+                            <p className="text-xs text-zinc-600">{session.user?.email}</p>
                           </div>
                         </div>
 
                         <div
                           className={`mt-2 py-1 px-2 rounded text-xs flex items-center gap-1.5 ${
                             keplrWalletAddress
-                              ? "bg-green-500/10 text-green-400 border border-green-500/20"
-                              : "bg-amber-500/10 text-amber-400 border border-amber-500/20"
+                              ? "bg-green-500/10 text-emerald-700 border border-emerald-600/40"
+                              : "bg-amber-500/10 text-amber-700 border border-amber-600/40"
                           }`}
                         >
                           {keplrWalletAddress ? (
@@ -284,12 +284,12 @@ export function NavBar({ session, activeTab, setActiveTab }: Props) {
                         </div>
                       </div>
 
-                      <div className="md:hidden p-3 border-b border-zinc-800">
+                      <div className="md:hidden p-3 border-b border-zinc-300">
                         {keplrWalletAddress ? (
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <FaWallet className="text-emerald-400 w-3.5 h-3.5" />
-                              <span className="text-xs text-zinc-300">
+                              <FaWallet className="text-emerald-700 w-3.5 h-3.5" />
+                              <span className="text-xs text-zinc-700">
                                 {keplrWalletAddress.slice(0, 6)}...
                                 {keplrWalletAddress.slice(-4)}
                               </span>
@@ -299,7 +299,7 @@ export function NavBar({ session, activeTab, setActiveTab }: Props) {
                                 disconnectKeplrWallet();
                                 setIsDropdownOpen(false);
                               }}
-                              className="text-red-400 hover:text-red-300 transition-colors"
+                              className="text-red-700 hover:text-red-800 transition-colors"
                             >
                               <LogOut className="w-3.5 h-3.5" />
                             </button>
@@ -310,7 +310,7 @@ export function NavBar({ session, activeTab, setActiveTab }: Props) {
                               connectKeplrWallet();
                               setIsDropdownOpen(false);
                             }}
-                            className="w-full flex items-center justify-center gap-2 text-emerald-400 hover:text-emerald-300 rounded-lg border border-zinc-800 px-3 py-1.5 bg-zinc-900/60 hover:bg-zinc-800/40 transition-colors"
+                            className="w-full flex items-center justify-center gap-2 text-emerald-700 hover:text-emerald-800 rounded-lg border border-zinc-300 px-3 py-1.5 bg-white hover:bg-zinc-100 transition-colors"
                           >
                             <FaWallet className="w-3.5 h-3.5" />
                             <span className="text-xs">Connect Wallet</span>
@@ -325,7 +325,7 @@ export function NavBar({ session, activeTab, setActiveTab }: Props) {
                             signOut({ callbackUrl: "/" });
                             setIsDropdownOpen(false);
                           }}
-                          className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-400 hover:bg-red-500/10 rounded-md transition-colors"
+                          className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-700 hover:bg-red-500/10 rounded-md transition-colors"
                         >
                           <FaSignOutAlt className="w-3.5 h-3.5" />
                           Sign Out
@@ -341,7 +341,7 @@ export function NavBar({ session, activeTab, setActiveTab }: Props) {
               onClick={() => ConnectGithub()}
               disabled={isLoading}
               whileTap={{ scale: 0.95 }}
-              className="flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 rounded-lg border border-zinc-800 px-2 sm:px-3 py-1.5 relative overflow-hidden bg-zinc-900/60 hover:bg-zinc-800/40 transition-colors"
+              className="flex items-center gap-1.5 text-emerald-700 hover:text-emerald-800 rounded-lg border border-zinc-300 px-2 sm:px-3 py-1.5 relative overflow-hidden bg-white hover:bg-zinc-100 transition-colors"
             >
               <div className="relative flex items-center gap-1.5">
                 {isLoading ? (

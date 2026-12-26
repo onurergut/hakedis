@@ -33,13 +33,13 @@ export default async function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <div className="overflow-x-hidden min-h-screen bg-zinc-950">
+        <div className="overflow-x-hidden min-h-screen bg-zinc-50">
           <div
             aria-hidden="true"
             className="fixed inset-0 pointer-events-none"
             style={{
-              backgroundImage: `linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px), 
-                             linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px)`,
+              backgroundImage: `linear-gradient(to right, rgba(24, 24, 27, 0.05) 1px, transparent 1px), 
+                             linear-gradient(to bottom, rgba(24, 24, 27, 0.05) 1px, transparent 1px)`,
               backgroundSize: `50px 50px`,
             }}
           />
@@ -48,9 +48,9 @@ export default async function RootLayout({
             position="bottom-right"
             toastOptions={{
               style: {
-                background: "#09090B",
-                border: "1px solid #4B5563",
-                color: "white",
+                background: "#ffffff",
+                border: "1px solid #a1a1aa",
+                color: "#18181b",
                 padding: "16px",
                 borderRadius: "12px",
               },

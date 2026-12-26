@@ -78,7 +78,7 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen pt-12 text-slate-100 flex flex-col relative">
+    <div className="min-h-screen pt-12 text-zinc-900 flex flex-col relative">
       <NavBar session={session} activeTab={activeTab} setActiveTab={setActiveTab} />
 
       {status === "unauthenticated" ? (

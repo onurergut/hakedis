@@ -130,9 +130,9 @@ export default function HakedisInteraction({ rpcUrl, contractAddress }: HakedisI
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-[#0A0A0A] p-6 rounded-xl border border-zinc-800"
+        className="bg-white p-6 rounded-xl border border-zinc-300"
       >
-        <p className="text-white">
+        <p className="text-zinc-900">
           Please connect your GitHub account to proceed with verification.
         </p>
       </motion.div>
@@ -145,14 +145,14 @@ export default function HakedisInteraction({ rpcUrl, contractAddress }: HakedisI
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative rounded-xl bg-[#0A0A0A] shadow-lg border border-zinc-800"
+        className="relative rounded-xl bg-white shadow-lg border border-zinc-300"
       >
         <div className="absolute top-0 left-8 right-8 h-px bg-gradient-to-r from-zinc-500/0 via-zinc-500/50 to-zinc-500/0" />
 
         {canMinimize && (
           <motion.button
             onClick={() => setIsMinimized(!isMinimized)}
-            className="absolute top-2 right-4 z-20 p-2 rounded-md text-slate-300 hover:text-slate-100 hover:bg-zinc-800/30 transition-colors"
+            className="absolute top-2 right-4 z-20 p-2 rounded-md text-zinc-700 hover:text-zinc-900 hover:bg-zinc-100 transition-colors"
           >
             {isMinimized ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
           </motion.button>
@@ -180,7 +180,7 @@ export default function HakedisInteraction({ rpcUrl, contractAddress }: HakedisI
                     initial={{ opacity: 0, height: "auto" }}
                     animate={{ opacity: 1, height: "auto" }}
                     exit={{ opacity: 0, height: 0 }}
-                    className="flex items-center justify-center gap-2 text-slate-400"
+                    className="flex items-center justify-center gap-2 text-zinc-600"
                   >
                     <Loader2 className="w-4 h-4 animate-spin" />
                     <span className="text-sm">Checking GitHub connection...</span>
@@ -269,7 +269,7 @@ function GitHubVerificationFlow({
             exit={{ opacity: 0, y: -20 }}
             className="space-y-8"
           >
-            <h2 className="text-2xl font-bold flex items-center gap-3 text-slate-300">
+            <h2 className="text-2xl font-bold flex items-center gap-3 text-zinc-700">
               <span>GitHub Verification</span>
             </h2>
 
@@ -282,7 +282,7 @@ function GitHubVerificationFlow({
         {currentStep === "commit" && (
           <StepContent
             key="commit"
-            icon={<GitCommit className="w-6 h-6 text-emerald-400" />}
+            icon={<GitCommit className="w-6 h-6 text-emerald-700" />}
             title="Commit github ID"
             description="Securely commit your GitHub identity to the blockchain."
             buttonText={
@@ -294,7 +294,7 @@ function GitHubVerificationFlow({
             }
             onClick={handleCommitStep}
             isLoading={isLoading}
-            buttonStylesCustome={`bg-transparent text-emerald-400 hover:text-emerald-300 border border-emerald-400 ${
+            buttonStylesCustome={`bg-transparent text-emerald-700 hover:text-emerald-800 border border-emerald-600 ${
               keplrWalletAddress ? "" : "opacity-50 cursor-not-allowed"
             }`}
           />
@@ -303,13 +303,13 @@ function GitHubVerificationFlow({
         {currentStep === "waiting" && (
           <StepContent
             key="waiting"
-            icon={<Signature className="w-6 h-6 text-emerald-400" />}
+            icon={<Signature className="w-6 h-6 text-emerald-700" />}
             title="Processing Transaction"
             description="Please wait while we confirm your transaction..."
             buttonText="Confirming..."
             onClick={() => {}}
             isLoading={true}
-            buttonStylesCustome="bg-zinc-900/20 text-zinc-300 ring-1 ring-zinc-700/50"
+            buttonStylesCustome="bg-zinc-100 text-zinc-700 ring-1 ring-zinc-300"
           >
             {commitTxHash && (
               <motion.a
@@ -318,7 +318,7 @@ function GitHubVerificationFlow({
                 href={txUrl(commitTxHash)}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-4 inline-flex items-center gap-2 text-sm bg-emerald-500/5 text-emerald-300 px-3 py-1.5 rounded-md ring-1 ring-emerald-500/20"
+                className="mt-4 inline-flex items-center gap-2 text-sm bg-emerald-500/5 text-emerald-700 px-3 py-1.5 rounded-md ring-1 ring-emerald-600/40"
               >
                 View Transaction
                 <ExternalLink className="w-4 h-4" />
@@ -330,13 +330,13 @@ function GitHubVerificationFlow({
         {currentStep === "link" && (
           <StepContent
             key="link"
-            icon={<LinkIcon className="w-5 h-5 text-emerald-400" />}
+            icon={<LinkIcon className="w-5 h-5 text-emerald-700" />}
             title="Link Account"
             description="Finalize the connection between your GitHub and wallet addresses."
             buttonText={isLoading ? "Linking..." : "Link Account"}
             onClick={handleLinkStep}
             isLoading={isLoading}
-            buttonStylesCustome="bg-transparent text-emerald-400 hover:text-emerald-300 border border-emerald-400"
+            buttonStylesCustome="bg-transparent text-emerald-700 hover:text-emerald-800 border border-emerald-600"
           />
         )}
 

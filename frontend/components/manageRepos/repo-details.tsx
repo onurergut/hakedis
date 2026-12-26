@@ -94,7 +94,7 @@ export const RepoDetails: React.FC<RepoDetailsProps> = ({
     <div className="space-y-6">
       <button
         onClick={onBack}
-        className="flex items-center gap-2 text-slate-300 hover:text-slate-100 transition-colors"
+        className="flex items-center gap-2 text-zinc-700 hover:text-zinc-900 transition-colors"
       >
         <FaArrowLeft />
         Back to Repositories
@@ -102,15 +102,15 @@ export const RepoDetails: React.FC<RepoDetailsProps> = ({
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="rounded-xl bg-[#0A0A0A] shadow-lg border border-zinc-800 p-6"
+        className="rounded-xl bg-white shadow-lg border border-zinc-300 p-6"
       >
         {repoConfigDiff && (
           <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-            <div className="bg-[#0A0A0A] p-6 rounded-lg shadow-lg border border-zinc-800 max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-              <h2 className="text-xl font-semibold text-slate-100 mb-4">
+            <div className="bg-white p-6 rounded-lg shadow-lg border border-zinc-300 max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+              <h2 className="text-xl font-semibold text-zinc-900 mb-4">
                 Configuration Difference Detected
               </h2>
-              <div className="text-slate-300 mb-6">
+              <div className="text-zinc-700 mb-6">
                 <p className="mb-4">
                   There are differences between your current configuration and the previously
                   committed configuration. Using the committed configuration is required for
@@ -119,24 +119,24 @@ export const RepoDetails: React.FC<RepoDetailsProps> = ({
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                   <div className="space-y-2">
-                    <h3 className="text-lg font-medium text-emerald-400 flex items-center gap-2">
-                      <span className="inline-block w-3 h-3 bg-emerald-400 rounded-full"></span>
+                    <h3 className="text-lg font-medium text-emerald-700 flex items-center gap-2">
+                      <span className="inline-block w-3 h-3 bg-emerald-600 rounded-full"></span>
                       Committed Configuration
                     </h3>
-                    <div className="p-4 rounded-lg bg-zinc-900/50 border border-zinc-800 overflow-x-auto max-h-[300px] overflow-y-auto">
-                      <pre className="text-sm text-slate-300 font-mono whitespace-pre-wrap">
+                    <div className="p-4 rounded-lg bg-zinc-100 border border-zinc-300 overflow-x-auto max-h-[300px] overflow-y-auto">
+                      <pre className="text-sm text-zinc-700 font-mono whitespace-pre-wrap">
                         {JSON.stringify(oldCommitmentResult, null, 2)}
                       </pre>
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <h3 className="text-lg font-medium text-amber-400 flex items-center gap-2">
-                      <span className="inline-block w-3 h-3 bg-amber-400 rounded-full"></span>
+                    <h3 className="text-lg font-medium text-amber-700 flex items-center gap-2">
+                      <span className="inline-block w-3 h-3 bg-amber-500 rounded-full"></span>
                       Your Current Configuration
                     </h3>
-                    <div className="p-4 rounded-lg bg-zinc-900/50 border border-zinc-800 overflow-x-auto max-h-[300px] overflow-y-auto">
-                      <pre className="text-sm text-slate-300 font-mono whitespace-pre-wrap">
+                    <div className="p-4 rounded-lg bg-zinc-100 border border-zinc-300 overflow-x-auto max-h-[300px] overflow-y-auto">
+                      <pre className="text-sm text-zinc-700 font-mono whitespace-pre-wrap">
                         {JSON.stringify(
                           {
                             label_configs: configurations.map((config) => ({
@@ -153,8 +153,8 @@ export const RepoDetails: React.FC<RepoDetailsProps> = ({
                   </div>
                 </div>
 
-                <div className="p-4 bg-amber-400/10 border border-amber-400/20 rounded-lg mb-2">
-                  <p className="text-amber-300 text-sm">
+                <div className="p-4 bg-amber-400/10 border border-amber-600/40 rounded-lg mb-2">
+                  <p className="text-amber-700 text-sm">
                     <strong>Note:</strong> Proceeding will use the{" "}
                     <strong>committed configuration</strong> (green) instead of your current
                     configuration. Your current configuration changes will not be applied.
@@ -168,7 +168,7 @@ export const RepoDetails: React.FC<RepoDetailsProps> = ({
                     setRepoConfigDiff(false);
                     setIsConfiguring(false);
                   }}
-                  className="px-4 py-2 rounded-md bg-zinc-700 text-white hover:bg-zinc-600 transition-colors"
+                  className="px-4 py-2 rounded-md bg-zinc-200 text-zinc-900 hover:bg-zinc-200 transition-colors"
                 >
                   Cancel
                 </button>
@@ -188,32 +188,32 @@ export const RepoDetails: React.FC<RepoDetailsProps> = ({
 
         <div className="space-y-6">
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2 text-2xl font-bold text-slate-100">
+            <div className="flex items-center space-x-2 text-2xl font-bold text-zinc-900">
               {org}
-              <span className="text-gray-500 px-1">/</span>
+              <span className="text-zinc-600 px-1">/</span>
               {repo}
             </div>
             <Link
               href={selectedRepo.url}
               target="_blank"
-              className="flex items-center gap-2 px-4 py-2 rounded-md bg-[#09090B] text-[#c1c1c7] hover:bg-zinc-700 transition-colors"
+              className="flex items-center gap-2 px-4 py-2 rounded-md bg-white text-zinc-700 hover:bg-zinc-200 transition-colors"
             >
               <FaGithub />
               View on GitHub
             </Link>
           </div>
-          <p className="text-slate-300">{selectedRepo.description || "No description provided"}</p>
+          <p className="text-zinc-700">{selectedRepo.description || "No description provided"}</p>
 
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <FaTag className="text-emerald-400" />
-              <h2 className="text-xl font-semibold text-slate-100">Configure Labels</h2>
+              <FaTag className="text-emerald-700" />
+              <h2 className="text-xl font-semibold text-zinc-900">Configure Labels</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <select
                 value={selectedLabel}
                 onChange={(e) => setSelectedLabel(e.target.value)}
-                className="px-4 py-2 rounded-md bg-[#09090B] text-[#c1c1c7] border border-zinc-800"
+                className="px-4 py-2 rounded-md bg-white text-zinc-700 border border-zinc-300"
               >
                 <option value="">Select Label</option>
                 {selectedRepo.labels.map((label) => (
@@ -225,7 +225,7 @@ export const RepoDetails: React.FC<RepoDetailsProps> = ({
               <select
                 value={selectedContract}
                 onChange={(e) => setSelectedContract(e.target.value)}
-                className="px-4 py-2 rounded-md bg-[#09090B] text-[#c1c1c7] border border-zinc-800"
+                className="px-4 py-2 rounded-md bg-white text-zinc-700 border border-zinc-300"
               >
                 <option value="">Select Contract</option>
                 {deployedContracts.map((contract) => (
@@ -239,12 +239,12 @@ export const RepoDetails: React.FC<RepoDetailsProps> = ({
                   value={config}
                   onChange={(e) => setConfig(e.target.value)}
                   placeholder="Enter config"
-                  className="flex-1 px-4 py-2 rounded-md bg-[#09090B] text-[#c1c1c7] border border-zinc-800"
+                  className="flex-1 px-4 py-2 rounded-md bg-white text-zinc-700 border border-zinc-300"
                 />
                 <button
                   onClick={handleAddConfig}
                   disabled={!selectedLabel || !selectedContract || !config}
-                  className="px-4 py-2 rounded-md bg-[#09090B] text-[#c1c1c7] hover:bg-zinc-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                  className="px-4 py-2 rounded-md bg-white text-zinc-700 hover:bg-zinc-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                 >
                   <FaPlus />
                   Add
@@ -256,17 +256,17 @@ export const RepoDetails: React.FC<RepoDetailsProps> = ({
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <h2 className="text-xl font-semibold text-slate-100">Display Configuration</h2>
+                    <h2 className="text-xl font-semibold text-zinc-900">Display Configuration</h2>
                     {isCommitted && (
-                      <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-green-400/10 border border-green-400/20">
+                      <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-green-400/10 border border-emerald-600">
                         {isLinked || isAlreadyLinked ? (
-                          <CheckCircle className="w-4 h-4 text-green-400" />
+                          <CheckCircle className="w-4 h-4 text-emerald-700" />
                         ) : (
-                          <Loader2 className="w-4 h-4 text-orange-400 animate-spin" />
+                          <Loader2 className="w-4 h-4 text-orange-700 animate-spin" />
                         )}
                         <span
                           className={`text-xs font-medium ${
-                            isLinked || isAlreadyLinked ? "text-green-400" : "text-orange-400"
+                            isLinked || isAlreadyLinked ? "text-emerald-700" : "text-orange-700"
                           }`}
                         >
                           {isLinked ? "Linked" : isAlreadyLinked ? "Already Linked" : "Linking"}
@@ -277,7 +277,7 @@ export const RepoDetails: React.FC<RepoDetailsProps> = ({
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setShowJson(!showJson)}
-                      className="px-4 py-2 text-sm bg-[#09090B] text-[#c1c1c7] rounded-md ring-zinc-700/50 flex items-center gap-2 hover:bg-zinc-700 transition-colors shadow-sm ring-1"
+                      className="px-4 py-2 text-sm bg-white text-zinc-700 rounded-md ring-zinc-300 flex items-center gap-2 hover:bg-zinc-200 transition-colors shadow-sm ring-1"
                     >
                       {showJson ? "Show Pretty" : "Show JSON"}
                     </button>
@@ -289,26 +289,26 @@ export const RepoDetails: React.FC<RepoDetailsProps> = ({
                     animate={{ opacity: 1 }}
                     className="font-mono"
                   >
-                    <div className="p-4 rounded-lg bg-zinc-900/50 border border-zinc-800 overflow-x-auto">
+                    <div className="p-4 rounded-lg bg-zinc-100 border border-zinc-300 overflow-x-auto">
                       <ReactJson
                         src={configurations}
                         theme={{
-                          base00: "#09090B",
-                          base01: "#09090B",
-                          base02: "#09090B",
-                          base03: "#22C55D",
-                          base04: "#22C55D",
-                          base05: "#34D399",
-                          base06: "#22C55D",
-                          base07: "#ffffff",
-                          base08: "#22C55D",
-                          base09: "#22C55D",
-                          base0A: "#22C55D",
-                          base0B: "#22C55D",
-                          base0C: "#22C55D",
-                          base0D: "#22C55D",
-                          base0E: "#22C55D",
-                          base0F: "#22C55D",
+                          base00: "#ffffff",
+                          base01: "#ffffff",
+                          base02: "#ffffff",
+                          base03: "#047857",
+                          base04: "#047857",
+                          base05: "#3f3f46",
+                          base06: "#047857",
+                          base07: "#18181b",
+                          base08: "#047857",
+                          base09: "#047857",
+                          base0A: "#047857",
+                          base0B: "#047857",
+                          base0C: "#047857",
+                          base0D: "#047857",
+                          base0E: "#047857",
+                          base0F: "#047857",
                         }}
                         collapsed={false}
                         enableClipboard={false}
@@ -331,15 +331,15 @@ export const RepoDetails: React.FC<RepoDetailsProps> = ({
                       return (
                         <div
                           key={index}
-                          className="group flex items-center justify-between p-4 w-full rounded-lg border border-zinc-800/50 bg-[#09090B] hover:border-green-400/20 transition-all duration-300"
+                          className="group flex items-center justify-between p-4 w-full rounded-lg border border-zinc-300 bg-white hover:border-emerald-600 transition-all duration-300"
                         >
                           <div className="flex items-center gap-8 w-full">
                             <div className="px-3 py-1 ">
-                              <span className="text-xs font-mono text-green-400">CONFIG</span>
+                              <span className="text-xs font-mono text-emerald-700">CONFIG</span>
                             </div>
-                            <div className="h-6 w-px bg-zinc-800/50" />
+                            <div className="h-6 w-px bg-zinc-100" />
                             <div className="flex flex-col gap-1 min-w-[120px]">
-                              <span className="text-xs text-zinc-500 font-medium">LABEL</span>
+                              <span className="text-xs text-zinc-600 font-medium">LABEL</span>
                               <span className="text-sm font-mono">
                                 <span
                                   style={{ background: `#${label?.color}` }}
@@ -349,21 +349,21 @@ export const RepoDetails: React.FC<RepoDetailsProps> = ({
                               </span>
                             </div>
                             <div className="flex flex-col gap-1 min-w-[180px]">
-                              <span className="text-xs text-zinc-500 font-medium">CONTRACT</span>
+                              <span className="text-xs text-zinc-600 font-medium">CONTRACT</span>
                               <div className="flex items-center gap-2">
-                                <span className="text-sm text-green-400 font-mono">
+                                <span className="text-sm text-emerald-700 font-mono">
                                   {contract?.name || "UNKNOWN"}
                                 </span>
-                                <span className="text-xs text-zinc-500">
+                                <span className="text-xs text-zinc-600">
                                   ({contract?.symbol || "???"})
                                 </span>
                               </div>
                             </div>
                             <div className="flex flex-col gap-1 flex-1">
-                              <span className="text-xs text-zinc-500 font-medium">
+                              <span className="text-xs text-zinc-600 font-medium">
                                 REWARD CONFIG
                               </span>
-                              <span className="text-sm text-zinc-200 font-mono">
+                              <span className="text-sm text-zinc-800 font-mono">
                                 {config.reward_config}
                               </span>
                             </div>
@@ -396,8 +396,8 @@ export const RepoDetails: React.FC<RepoDetailsProps> = ({
       {committedConfigs.length > 0 && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-12 space-y-6">
           <div className="flex items-center gap-2">
-            <CheckCircle className="text-emerald-400" />
-            <h2 className="text-xl font-semibold text-slate-100">Committed Configurations</h2>
+            <CheckCircle className="text-emerald-700" />
+            <h2 className="text-xl font-semibold text-zinc-900">Committed Configurations</h2>
           </div>
 
           {committedConfigs.map((config, index) => {
@@ -407,7 +407,7 @@ export const RepoDetails: React.FC<RepoDetailsProps> = ({
             return (
               <div
                 key={index}
-                className="p-4 rounded-lg border border-emerald-400/20 bg-emerald-400/5"
+                className="p-4 rounded-lg border border-emerald-600/40 bg-emerald-400/5"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-4">
@@ -416,12 +416,12 @@ export const RepoDetails: React.FC<RepoDetailsProps> = ({
                       className="w-3 h-3 rounded-full"
                     />
                     <span className="font-medium">{label?.name}</span>
-                    <span className="text-sm text-emerald-400 font-mono">{contract?.name}</span>
+                    <span className="text-sm text-emerald-700 font-mono">{contract?.name}</span>
                   </div>
                   <div className="flex items-center gap-2 text-sm">
                     <a
                       href={txUrl(commitTxHash ?? "")}
-                      className="text-emerald-400 hover:text-emerald-300"
+                      className="text-emerald-700 hover:text-emerald-800"
                     >
                       View Transaction
                     </a>

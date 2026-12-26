@@ -28,10 +28,10 @@ export function StepContent({
   children,
 }: StepContentProps) {
   const buttonStyles = {
-    primary: "bg-cyan-400/10 hover:bg-cyan-400/20 text-cyan-300",
-    github: "bg-slate-800 hover:bg-slate-700 text-white",
-    wallet: "bg-indigo-900/50 hover:bg-indigo-800/50 text-white border border-indigo-700/30",
-    disabled: "bg-slate-800/50 text-slate-400 cursor-not-allowed",
+    primary: "bg-cyan-400/10 hover:bg-cyan-400/20 text-cyan-800",
+    github: "bg-zinc-200 hover:bg-zinc-300 text-zinc-900",
+    wallet: "bg-indigo-100 hover:bg-indigo-200 text-zinc-900 border border-indigo-300",
+    disabled: "bg-zinc-100 text-zinc-600 cursor-not-allowed",
   };
 
   return (
@@ -45,13 +45,13 @@ export function StepContent({
       <motion.div
         initial={{ scale: 0.8 }}
         animate={{ scale: 1 }}
-        className="w-16 h-16 rounded-full bg-slate-800/80 border border-slate-700/50 flex items-center justify-center mb-6 text-cyan-400"
+        className="w-16 h-16 rounded-full bg-zinc-100 border border-zinc-300 flex items-center justify-center mb-6 text-cyan-800"
       >
         {icon}
       </motion.div>
 
-      <h3 className="text-xl font-medium text-white mb-2">{title}</h3>
-      <p className="text-slate-400 mb-2 max-w-md">{description}</p>
+      <h3 className="text-xl font-medium text-zinc-900 mb-2">{title}</h3>
+      <p className="text-zinc-600 mb-2 max-w-md">{description}</p>
       <p className="mb-2">{children}</p>
       <motion.button
         whileTap={{ scale: 0.97 }}

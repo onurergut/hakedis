@@ -67,7 +67,7 @@ export function DashboardTab({
   if (loadingContributions && contributions.length === 0) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-8 h-8 animate-spin text-emerald-400" />
+        <Loader2 className="w-8 h-8 animate-spin text-emerald-700" />
       </div>
     );
   }
@@ -104,12 +104,12 @@ export function DashboardTab({
 
       <div className="space-y-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold text-white">
+          <h2 className="text-xl font-semibold text-zinc-900">
             Available Contributions
           </h2>
           <button
             onClick={fetchContributions}
-            className="text-sm text-slate-400 hover:text-white transition-colors flex items-center gap-2"
+            className="text-sm text-zinc-600 hover:text-zinc-900 transition-colors flex items-center gap-2"
             disabled={loadingContributions}
           >
             {loadingContributions ? (
@@ -142,14 +142,14 @@ export function DashboardTab({
               />
             ))
           ) : (
-            <div className="text-center p-6 bg-zinc-900/40 rounded-xl border border-zinc-800">
+            <div className="text-center p-6 bg-zinc-100 rounded-xl border border-zinc-300">
               {loadingContributions ? (
                 <div className="flex items-center justify-center gap-2">
-                  <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
-                  <p className="text-zinc-400">Looking for contributions...</p>
+                  <Loader2 className="w-5 h-5 animate-spin text-emerald-700" />
+                  <p className="text-zinc-600">Looking for contributions...</p>
                 </div>
               ) : (
-                <p className="text-zinc-400">
+                <p className="text-zinc-600">
                   All contributions have been claimed!
                 </p>
               )}
@@ -161,8 +161,8 @@ export function DashboardTab({
       {claimedContributions.length > 0 && (
         <div className="space-y-6 mt-10">
           <div className="flex items-center gap-2">
-            <CheckCircle className="w-5 h-5 text-emerald-400" />
-            <h2 className="text-xl font-semibold text-white">
+            <CheckCircle className="w-5 h-5 text-emerald-700" />
+            <h2 className="text-xl font-semibold text-zinc-900">
               Claimed Rewards
             </h2>
           </div>

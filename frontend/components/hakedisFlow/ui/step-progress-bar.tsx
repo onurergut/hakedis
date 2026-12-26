@@ -14,9 +14,9 @@ export function StepProgressBar({ steps, currentStep }: StepProgressBarProps) {
     steps.length > 1 ? `${(currentIndex / (steps.length - 1)) * 100}%` : "100%";
 
   return (
-    <div className="relative w-full mb-8 h-1 bg-zinc-900 rounded-full">
+    <div className="relative w-full mb-8 h-1 bg-zinc-100 rounded-full">
       <motion.div
-        className="absolute top-0 left-0 h-full bg-gradient-to-r from-emerald-400 to-emerald-300 rounded-full"
+        className="absolute top-0 left-0 h-full bg-gradient-to-r from-emerald-600 to-emerald-700 rounded-full"
         initial={{ width: "0%" }}
         animate={{ width: progressPercentage }}
         transition={{ type: "spring", stiffness: 100, damping: 20, mass: 1 }}
@@ -39,8 +39,8 @@ export function StepProgressBar({ steps, currentStep }: StepProgressBarProps) {
             <motion.div
               className={`
                 relative w-2 h-2 rounded-full transition-colors duration-200 border-2
-                ${isActive ? "bg-emerald-400 border-emerald-400" : "bg-zinc-900 border-zinc-700"}
-                ${isCurrentStep ? "ring-2 ring-emerald-400/20" : ""}
+                ${isActive ? "bg-emerald-600 border-emerald-600" : "bg-zinc-100 border-zinc-400"}
+                ${isCurrentStep ? "ring-2 ring-emerald-600/40" : ""}
               `}
               initial={{ scale: 0.8 }}
               animate={{ scale: isCurrentStep ? 1.2 : 1 }}

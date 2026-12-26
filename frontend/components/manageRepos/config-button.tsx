@@ -24,7 +24,7 @@ export const ConfigurationButton = ({
     return (
       <button
         disabled
-        className="px-6 py-3 rounded-lg flex items-center gap-2 bg-[#09090B] text-[#c1c1c7] border border-zinc-800 opacity-50 cursor-not-allowed"
+        className="px-6 py-3 rounded-lg flex items-center gap-2 bg-white text-zinc-700 border border-zinc-300 opacity-50 cursor-not-allowed"
       >
         <Loader2 className="w-4 h-4 animate-spin" />
         <span>Confirming Configuration...</span>
@@ -36,9 +36,9 @@ export const ConfigurationButton = ({
     <button
       onClick={handleLinkRepo}
       disabled={!configurations.length || isLinked || isAlreadyLinked}
-      className={`px-6 py-3 rounded-lg flex items-center gap-2 bg-[#09090B] text-[#c1c1c7] ${
-        !configurations.length || isLinked || isAlreadyLinked ? " " : "hover:bg-zinc-700"
-      } border border-zinc-800 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed`}
+      className={`px-6 py-3 rounded-lg flex items-center gap-2 bg-white text-zinc-700 ${
+        !configurations.length || isLinked || isAlreadyLinked ? " " : "hover:bg-zinc-200"
+      } border border-zinc-300 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed`}
     >
       <FaRocket className="w-4 h-4" />
       <span>

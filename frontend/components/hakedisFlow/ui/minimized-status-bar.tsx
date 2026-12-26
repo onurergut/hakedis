@@ -24,14 +24,14 @@ export default function MinimizedStatusBar({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: 20 }}
-      className="flex items-center justify-between bg-zinc-900/90 backdrop-blur-sm px-4 py-3 rounded-xl border border-zinc-800/50 shadow-lg"
+      className="flex items-center justify-between bg-white backdrop-blur-sm px-4 py-3 rounded-xl border border-zinc-300 shadow-lg"
     >
       <div className="flex items-center gap-3">
         <div className="flex h-2 w-2">
-          <span className="animate-ping absolute inline-flex h-2 w-2 rounded-full bg-emerald-400 opacity-75"></span>
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          <span className="animate-ping absolute inline-flex h-2 w-2 rounded-full bg-emerald-600 opacity-75"></span>
+          <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
         </div>
-        <span className="text-sm font-medium text-slate-300">
+        <span className="text-sm font-medium text-zinc-700">
           {currentStep === "waiting"
             ? "Processing Transaction..."
             : currentStep === "link"
@@ -49,7 +49,7 @@ export default function MinimizedStatusBar({
           href={txUrl(commitTxHash || linkTxHash || "")}
           target="_blank"
           rel="noreferrer"
-          className="text-xs text-slate-400 hover:text-slate-200 flex items-center gap-1.5 bg-zinc-800/50 px-2 py-1 rounded-lg mr-8"
+          className="text-xs text-zinc-600 hover:text-zinc-900 flex items-center gap-1.5 bg-zinc-100 px-2 py-1 rounded-lg mr-8"
         >
           {truncateHash(commitTxHash || linkTxHash || "")}
           <ExternalLink className="w-3 h-3" />
